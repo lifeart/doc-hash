@@ -7,6 +7,7 @@ import { checkPackage } from '@/rules/engine';
 import { RULE_MESSAGES } from '@/rules/messages';
 import type { Finding, PackageEntry, Profile, Severity } from '@/rules/types';
 import { collectEntries, type CheckSource } from '@/scan/check-input';
+import { currentTimeZone } from '@/utils/time-zone';
 
 type Filter = 'all' | Severity;
 
@@ -105,12 +106,12 @@ export class PackageCheck extends Component<{
     const files = this.args.files;
     this.isChecking = true;
     try {
-      const entries = await collectEntries(toSources(files));
+      const entries = await collectEntries(toSources(files), { timeZone: currentTimeZone() });
       if (run !== this.run) return;
       this.entries = entries;
       this.checkedFiles = files;
       this.fileCount = entries.length;
-      this.findings = checkPackage(entries, { profile: this.profile });
+      this.findings = checkPackage(entries, { profile: this.profile, timeZone: currentTimeZone() });
     } finally {
       if (run === this.run) this.isChecking = false;
     }
@@ -119,7 +120,7 @@ export class PackageCheck extends Component<{
     this.profile = profile;
     write('checkProfile', profile);
     if (this.findings) {
-      this.findings = checkPackage(this.entries, { profile });
+      this.findings = checkPackage(this.entries, { profile, timeZone: currentTimeZone() });
     }
   };
   selectFilter = (filter: Filter) => {

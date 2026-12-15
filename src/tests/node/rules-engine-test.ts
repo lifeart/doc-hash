@@ -77,6 +77,16 @@ module('Node | rules | engine', function () {
     assert.deepEqual(codes(written), [`${doc}: E04_changed_after_signing`], 'дата в графе УЛ позже подписи');
   });
 
+  test('E04: дата подписи с временем («09.12.2026 10:00») не отбрасывает подписанта', function (assert) {
+    const signedAt = (date: string) => [
+      entry(doc, { mtime: '2026-12-10T12:00:00+03:00', iul: iul({ signers: [{ role: 'ГИП', name: '—', date }] }) }),
+      entry(doc + '.sig'),
+    ];
+    assert.deepEqual(codes(signedAt('09.12.2026 10:00')), [`${doc}: E04_changed_after_signing`]);
+    assert.deepEqual(codes(signedAt('09.12.2026 10:00:00')), [`${doc}: E04_changed_after_signing`]);
+    assert.deepEqual(codes(signedAt('10.12.2026 09:00')), [], 'изменён в день подписи — допустимо');
+  });
+
   test('E07: подпись X.sig находит X.pdf, X.pdf.sig — только X.pdf', function (assert) {
     const p = 'П/Раздел ПД №1 ПЗ';
     assert.deepEqual(codes([entry(`${p}.pdf`, { iul: iul() }), entry(`${p}.sig`)]), []);

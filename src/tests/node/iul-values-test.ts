@@ -21,6 +21,18 @@ module('Spec | utils | iul-values', function () {
     assert.strictEqual(parseChangedAt('вчера'), null);
   });
 
+  test('дата подписи: с временем и без, время отбрасывается', function (assert) {
+    assert.strictEqual(parseSignDate('16.03.2022'), '2022-03-16');
+    assert.strictEqual(parseSignDate('16.03.2022 10:00'), '2022-03-16');
+    assert.strictEqual(parseSignDate('16.03.2022 10:00:15'), '2022-03-16');
+    assert.strictEqual(parseSignDate(' 6.3.2022  9:05 '), '2022-03-06');
+    assert.strictEqual(parseSignDate('6 июля 2022 г.'), '2022-07-06');
+    assert.strictEqual(parseSignDate('6 июля 2022 г., 16:52:29'), '2022-07-06');
+    assert.strictEqual(parseSignDate('16.03.2022 10'), null);
+    assert.strictEqual(parseSignDate('16.03.2022 полдень'), null);
+    assert.strictEqual(parseSignDate(''), null);
+  });
+
   test('каждая дата из реальных ИУЛ разбирается', function (assert) {
     for (const s of samples.iul) {
       if (s.changed_at) assert.ok(parseChangedAt(s.changed_at), s.changed_at);
