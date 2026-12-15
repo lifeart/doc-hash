@@ -60,7 +60,7 @@ export function readinessReport({ entries, findings, profile, checkedAt, timeZon
       label: finding.severity === 'error' ? t.severity_error : t.severity_warning,
       title: message.title,
       hint: message.hint,
-      source: message.source,
+      source: message.since ? `${message.source}. ${t.rule_since} ${message.since}` : message.source,
     });
     byPath.set(finding.path, list);
   }
