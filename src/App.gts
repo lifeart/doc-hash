@@ -15,7 +15,13 @@ import {
   CHUNK_SIZE,
 } from '@/utils/constants';
 import { createAssuranceSheet } from '@/utils/document-creator';
-import { read, write } from '@/utils/persisted';
+import {
+  onWriteError,
+  read,
+  removeLegacyKeys,
+  write,
+} from '@/utils/persisted';
+import { ObjectUrlHolder } from '@/utils/object-url';
 import { t } from '@/utils/t';
 import {
   addFilesToDto,
@@ -25,6 +31,9 @@ import {
 } from './utils/file-manager';
 import { Progress } from './utils/progress';
 import { delay } from './utils/timers';
+
+// Старые версии хранили DOCX как data URL в localStorage — убираем при старте.
+removeLegacyKeys();
 
 export default class App extends Component {
   epoch = 0;
@@ -37,8 +46,15 @@ export default class App extends Component {
       JSON.stringify([{ lastName: 'Иванов Иван Иванович', role: 'Эксперт' }]),
     ),
   ) as User[];
+  // Готовый DOCX держим в памяти как Blob и отдаём по blob:-ссылке.
+  documentUrl = new ObjectUrlHolder();
   @tracked
-  fileLink: string = read('fileLink', '');
+  fileLink: string = '';
+  @tracked
+  storageWarning: string = '';
+  unsubscribeWriteError = onWriteError(() => {
+    this.storageWarning = t.storage_write_failed;
+  });
   @tracked
   models: FileDTO[] = [];
   onDocumentFieldChange = (
@@ -102,9 +118,8 @@ export default class App extends Component {
   onRemoveFile = (model: FileDTO) => {
     this.models = removeFile(model);
   };
-  setFileLink = (link: string) => {
-    this.fileLink = link;
-    write('fileLink', link);
+  setDocument = (blob: Blob | null) => {
+    this.fileLink = this.documentUrl.set(blob);
   };
   onPrint = () => {
     // create new window and render Print component to it
@@ -134,12 +149,12 @@ export default class App extends Component {
       users: this.users,
       files: this.models,
       doc: this.doc,
-    }).then((link) => {
+    }).then((blob) => {
       if (this.epoch !== epoch) {
-        this.setFileLink('');
+        this.setDocument(null);
         return;
       }
-      this.setFileLink(link);
+      this.setDocument(blob);
     });
   };
   get docFileName() {
@@ -159,6 +174,8 @@ export default class App extends Component {
       this.effects.forEach((destructor) => {
         destructor();
       });
+      this.unsubscribeWriteError();
+      this.documentUrl.revoke();
     };
   };
   async calcFileHashes(models: FileDTO[], algos: AlgorithmType[], epoch: number) {
@@ -214,7 +231,7 @@ export default class App extends Component {
     effect(() => {
       const { isFormInvalid } = this;
       Promise.resolve().then(() => {
-        this.setFileLink('');
+        this.setDocument(null);
         if (!isFormInvalid) {
           this.generateDocument(this.epoch);
         }
@@ -262,6 +279,12 @@ export default class App extends Component {
               class='text-center font-bold text-xl py-3 text-gray-100 drop-shadow'
             >{{t.title}}
             </h1></div>
+          {{#if this.storageWarning}}
+            <div
+              role='alert'
+              class='mb-4 rounded bg-yellow-50 px-3 py-2 text-sm text-yellow-900 shadow'
+            >{{this.storageWarning}}</div>
+          {{/if}}
           <Panel @title={{t.document}}>
             <DocumentForm
               @designation={{this.doc.designation}}
