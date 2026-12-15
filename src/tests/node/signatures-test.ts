@@ -18,9 +18,9 @@ const sigPaths = (expected.hashes as { path: string }[]).map((h) => h.path).filt
 // openssl x509 -in testdata/package/test-signer-cert.pem -noout -serial -dates -subject
 const TEST_CERT = {
   name: 'Test signer (not a real certificate)',
-  serial: '28EB6E185FA8D64EAD893C40C7A24C8F0C334323',
-  from: '2026-12-15T16:33:40Z',
-  to: '2036-12-12T16:33:40Z',
+  serial: '4084CA98207106C5BBC2B94AC43218B29FA81FE1',
+  from: '2026-12-15T21:41:50Z',
+  to: '2036-12-12T21:41:50Z',
 };
 
 // ---- Сборка DER для синтетических подписей (ГОСТ, атрибуты CAdES, неопределённая длина) ----
@@ -126,6 +126,29 @@ function gostSignature(): Uint8Array {
 
 const signers = (info: SignatureInfo) => (info.ok ? info.signers : []);
 
+// Копия testdata/package/test-signer-cert.pem: dev-сервер Vite не отдаёт *.pem (server.fs.deny),
+// поэтому в браузерном прогоне сертификат нельзя прочитать через readTestdata.
+const TEST_SIGNER_CERT_PEM = `-----BEGIN CERTIFICATE-----
+MIIDPzCCAiegAwIBAgIUQITKmCBxBsW7wrlKxDIYsp+oH+EwDQYJKoZIhvcNAQEL
+BQAwLzEtMCsGA1UEAwwkVGVzdCBzaWduZXIgKG5vdCBhIHJlYWwgY2VydGlmaWNh
+dGUpMB4XDTI2MTIxNTIxNDE1MFoXDTM2MTIxMjIxNDE1MFowLzEtMCsGA1UEAwwk
+VGVzdCBzaWduZXIgKG5vdCBhIHJlYWwgY2VydGlmaWNhdGUpMIIBIjANBgkqhkiG
+9w0BAQEFAAOCAQ8AMIIBCgKCAQEAvLP5e/1SsPViwsRltaeecVtkyiOJp1Lf8qXb
+4/Sz66cabMVtDuh3fnZSepvWrXNy6uHfNWHdN5VoXjpeeNNuhZp98SNxwulqqj9f
+fGPckPuYshEYiMNUDheQBU6ccKOkrxnPQh97nTH832/9gKDIEiBbzlBY4xlK5iNA
+9Dnk7+geLBB3Ngw04OY7tJNVdcoayfd6K5+elLjgMqEbXJfIvGtzTF9tToK7EilA
+3dmldoDDKIx1Wb3LHrSfXC9iUv43CTSbRY4dno12jd3FJHWjGAlTRig3XuY9stZZ
+yUOp8jhSKgWFfvrE+M3DO+MlsvRMaZGXOy+DzyQRhMZK7AvGkwIDAQABo1MwUTAd
+BgNVHQ4EFgQUt1iCvuCb3jUxI1E+D9W+DPilwqowHwYDVR0jBBgwFoAUt1iCvuCb
+3jUxI1E+D9W+DPilwqowDwYDVR0TAQH/BAUwAwEB/zANBgkqhkiG9w0BAQsFAAOC
+AQEAdniF6tCElipw6kl6IjWOccVpMj8wm2ceIDwtVT87UvOfyxLkpiEd0jceDiiz
+osPe0OAxtddeGVDTSFeRg2Z1dfTqjzn5hnkrpcUI9rdJ3OElepzzjc/kJ3XljoJO
+HItKt4YnZyrA6hhjpeJbLxZ2T9DPMEghzNXV5qVKcLg3E23tKjBKhAzM70CUYxX6
+yMWgz+4AhSodU5ibtSkANS/USYm6PXm2Pqssv2rGMrkfNyp8GtwFBV/Z3ma4kJ97
+7tusRQ8IaG/MnHr2HSD+l8R0hG44jcAs+3je8zoYgwbuVNIt0q1xzyGKYtrJWjD5
+3J+vQggKHPMYCrsf+BpSGSASdA==
+-----END CERTIFICATE-----\n`;
+
 module('Node | signatures | разбор .sig', function () {
   test('все подписи testdata/package: CMS, открепленная, один подписант с тестовым сертификатом', async function (assert) {
     assert.ok(sigPaths.length >= 30, `подписей в наборе: ${sigPaths.length}`);
@@ -158,7 +181,7 @@ module('Node | signatures | разбор .sig', function () {
   test('не подпись и испорченная подпись — { ok: false }, без исключений', async function (assert) {
     const der = await readTestdata(sigPaths[0]);
     const notCms: SignatureInfo = { ok: false, reason: 'not-cms' };
-    assert.deepEqual(parseSignature(await readTestdata('test-signer-cert.pem')), notCms, 'сертификат');
+    assert.deepEqual(parseSignature(new TextEncoder().encode(TEST_SIGNER_CERT_PEM)), notCms, 'сертификат');
     assert.deepEqual(parseSignature(await readTestdata('01-корректный пакет/Раздел ПД №1 ПЗ ТСТ-01-ПЗ.pdf')), notCms, 'PDF');
     assert.deepEqual(parseSignature(new Uint8Array()), notCms, 'пустой');
     assert.deepEqual(parseSignature(der.subarray(0, 200)), notCms, 'обрезанный');
@@ -245,6 +268,30 @@ module('Node | signatures | пары «файл — подпись»', function 
     assert.deepEqual(codes([entry(doc), entry('П/Раздел ПД №2 ПЗ.pdf.sig')]).slice(1), [
       'П/Раздел ПД №2 ПЗ.pdf.sig: E07_orphan_signature',
     ], 'другое имя — только E07');
+  });
+
+  test('расширение подписи — без учёта регистра: X.pdf.SIG и X.P7S — пара, без E06, E07 и W07', function (assert) {
+    const doc = 'П/Раздел ПД №1 ПЗ.pdf';
+    assert.deepEqual(codes([entry(doc), entry(doc + '.SIG')]), []);
+    assert.deepEqual(codes([entry(doc), entry('П/Раздел ПД №1 ПЗ.P7S')]), [], 'X.P7S без расширения документа');
+    assert.deepEqual(codes([entry(doc), entry(doc + '.Sign')]), []);
+    const list = [entry(doc), entry('П/Раздел ПД №1 ПЗ.P7S'), entry(doc + '.SIG'), entry(doc + '.sig')];
+    const { documents, orphans } = signatureOverview(list);
+    assert.deepEqual(orphans, []);
+    assert.deepEqual(
+      documents.map((d) => [d.path, d.signatures.map((s) => s.path)]),
+      [[doc, [doc + '.SIG', doc + '.sig', 'П/Раздел ПД №1 ПЗ.P7S']]],
+      'по порядку расширений, имя.ext.* раньше имя.*',
+    );
+    assert.deepEqual(
+      codes([entry(doc), entry('П/Раздел ПД №1 ПЗ.PDF.SIG')]),
+      [
+        `${doc}: E06_signature_missing`,
+        'П/Раздел ПД №1 ПЗ.PDF.SIG: E07_orphan_signature',
+        'П/Раздел ПД №1 ПЗ.PDF.SIG: W07_signature_name_mismatch',
+      ],
+      'регистр расширения документа — это уже имя: только W07',
+    );
   });
 
   test('несколько подписей на один документ — не замечание, видно число', function (assert) {

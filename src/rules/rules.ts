@@ -3,7 +3,7 @@
 // Списки и пределы, которые меняются вместе с требованиями, — в config.ts.
 import type { PackageEntry, Profile, RuleCode } from './types';
 import type { RuleContext } from './context';
-import { baseName, extension, fragmentOf, SIGNATURE_EXTENSIONS, stem, type FileKind } from './files';
+import { baseName, extension, fragmentOf, stem, type FileKind } from './files';
 import { ALLOWED_EXTENSIONS, MAX_FILE_BYTES, MAX_NAME_LENGTH } from './config';
 import { compareCrc32, type ChecksumComparison } from '../utils/checksum';
 import { parseChangedAt, parseSignDate } from '../utils/iul-values';
@@ -94,7 +94,7 @@ export const RULES: readonly Rule[] = [
   {
     code: 'E06_signature_missing',
     appliesTo: NOT_PLACEHOLDER,
-    test: (e, ctx) => !SIGNATURE_EXTENSIONS.some((x) => ctx.has(e.path + x) || ctx.has(stem(e.path) + x)),
+    test: (e, ctx) => ctx.signaturesOf(e.path).length === 0 && ctx.signaturesOf(stem(e.path)).length === 0,
   },
   {
     code: 'E09_over_80mb',

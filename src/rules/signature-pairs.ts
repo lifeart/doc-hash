@@ -2,7 +2,7 @@
 // сколько в них подписантов и какие подписи остались без файла. Чистая функция над фактами.
 import type { PackageEntry, SignatureInfo } from './types';
 import { createContext } from './context';
-import { fileKind, SIGNATURE_EXTENSIONS, stem } from './files';
+import { extension, fileKind, SIGNATURE_EXTENSIONS, stem } from './files';
 
 export interface PairedSignature {
   path: string;
@@ -13,7 +13,10 @@ export interface PairedSignature {
 export interface DocumentSignatures {
   /** Документ или УЛ (заглушки удалённых разделов подписи не требуют и сюда не входят). */
   path: string;
-  /** Файлы подписи этого документа: `имя.ext.sig` и `имя.sig` со всеми расширениями подписи. */
+  /**
+   * Файлы подписи этого документа: `имя.ext.sig` и `имя.sig` со всеми расширениями подписи
+   * (расширение подписи — без учёта регистра); по порядку расширений, `имя.ext.*` раньше `имя.*`.
+   */
   signatures: PairedSignature[];
   /** Сколько подписантов найдено внутри прочитанных подписей. */
   signerCount: number;
@@ -38,12 +41,14 @@ export function signatureOverview(entries: PackageEntry[]): SignatureOverview {
       continue;
     }
     if (kind === 'placeholder') continue;
-    const candidates = new Set(SIGNATURE_EXTENSIONS.flatMap((x) => [entry.path + x, stem(entry.path) + x]));
-    const signatures: PairedSignature[] = [];
-    for (const path of candidates) {
+    const bases = [...new Set([entry.path, stem(entry.path)])];
+    const order = (path: string) => SIGNATURE_EXTENSIONS.indexOf(`.${extension(path)}`);
+    const found = bases.flatMap((base, i) => ctx.signaturesOf(base).map((path) => ({ path, i })));
+    found.sort((a, b) => order(a.path) - order(b.path) || a.i - b.i);
+    const signatures: PairedSignature[] = found.map(({ path }) => {
       const sig = byPath.get(path);
-      if (sig) signatures.push(sig.signature ? { path, signature: sig.signature } : { path });
-    }
+      return sig?.signature ? { path, signature: sig.signature } : { path };
+    });
     const signerCount = signatures.reduce((n, s) => n + (s.signature?.ok ? s.signature.signers.length : 0), 0);
     documents.push({ path: entry.path, signatures, signerCount });
   }

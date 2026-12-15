@@ -53,6 +53,8 @@ by_name = {}  # одинаковые имена ищем внутри одног
 pkg = lambda f: f.split(os.sep)[0] if os.sep in f else ''
 for f in files:
     if not is_sig(f): by_name.setdefault((pkg(f), os.path.basename(f)), []).append(f)
+# подпись X.pdf.sig / X.pdf.SIG -> «X.pdf»: расширение подписи без учёта регистра, остальное имя точно (E06)
+sig_bases = {stem(f) for f in files if is_sig(f)}
 def loose(f):  # имя без учета регистра и пробелов, папки как есть (W07)
     d, n = os.path.split(f); return os.path.join(d, re.sub(r'\s+', '', n.lower()))
 loose_targets = set()
@@ -78,7 +80,7 @@ for f in files:
     if PROFILE == 'crimea' and len(name) > 44: hit(f, 'W01_name_over_44')
     if len(by_name[(pkg(f), name)]) > 1: hit(f, 'W03_same_name_other_folder')
     if placeholder: continue
-    if not any(f + e in fileset or stem(f) + e in fileset for e in SIG_EXT): hit(f, 'E06_signature_missing')
+    if f not in sig_bases and stem(f) not in sig_bases: hit(f, 'E06_signature_missing')
     if size > MB80 and 'фрагмент' not in name.lower(): hit(f, 'E09_over_80mb')
     if ext == 'pdf' and not is_iul(f) and not iul_unnamed(f) and size and not has_text(p): hit(f, 'E03_no_text_layer')
     if iul_unnamed(f): hit(f, 'W05_iul_not_named')
