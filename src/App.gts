@@ -261,9 +261,13 @@ export default class App extends Component {
               model.hash[algo] = result[algo] ?? '';
             }
             model.hash = { ...model.hash };
+            model.hashError = undefined;
           } catch (e) {
             if (!isAbortError(e)) {
               console.error(`Failed to hash ${model.fileName}`, e);
+              // Суммы остаются пустыми: следующий запуск (новый выбор файлов,
+              // смена алгоритмов) посчитает файл снова.
+              model.hashError = t.file_hash_failed;
             }
           }
         }),
@@ -341,11 +345,24 @@ export default class App extends Component {
           </Panel>
 
           {{#each this.models as |file|}}
-            <Panel
-              class='mt-4'
-              @title={{file.relativePath}}
-              @onRemove={{fn this.onRemoveFile file}}
-            />
+            {{#if file.hashError}}
+              <Panel
+                class='mt-4'
+                @title={{file.relativePath}}
+                @onRemove={{fn this.onRemoveFile file}}
+              >
+                <p
+                  role='alert'
+                  class='mx-4 mb-1 rounded bg-red-50 px-3 py-2 text-sm text-red-800'
+                >{{file.hashError}}</p>
+              </Panel>
+            {{else}}
+              <Panel
+                class='mt-4'
+                @title={{file.relativePath}}
+                @onRemove={{fn this.onRemoveFile file}}
+              />
+            {{/if}}
           {{/each}}
 
           <Panel @title={{t.package_check}} class='mt-4'>
