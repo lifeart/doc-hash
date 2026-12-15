@@ -58,7 +58,8 @@ export default defineConfig(({ mode }) => ({
       workbox: {
         // Всё, что нужно приложению без сети: html, js (в т.ч. hash.worker
         // с hash-wasm внутри), mjs (воркер pdfjs, 1.3), css, иконки, манифест, шрифты и .wasm, если появятся.
-        globPatterns: ["**/*.{html,js,mjs,css,wasm,woff,woff2,png,svg,ico,webmanifest}"],
+        // ttf — DejaVu Sans для PDF-отчёта (1.5): грузится лениво, но без сети тоже нужен.
+        globPatterns: ["**/*.{html,js,mjs,css,wasm,woff,woff2,ttf,png,svg,ico,webmanifest}"],
         // Тестовая страница и её бандл в кэш приложения не нужны.
         globIgnores: ["**/tests.html", "**/assets/tests-*"],
         navigateFallback: "index.html",

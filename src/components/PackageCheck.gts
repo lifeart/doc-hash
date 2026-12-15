@@ -12,6 +12,7 @@ import { signatureOverview } from '@/rules/signature-pairs';
 import { signatureRows, type SignatureRow } from '@/utils/signature-text';
 import { inspectPdfFile } from '@/scan/pdf-loader';
 import { currentTimeZone } from '@/utils/time-zone';
+import type { ExportKind } from '@/report/build';
 
 type Filter = 'all' | Severity;
 
@@ -28,6 +29,12 @@ const FILTERS: { value: Filter; label: string }[] = [
 
 /** «Версия правил: 15.12.2026» из config.ts. */
 const RULES_VERSION_LABEL = `${t.package_check_rules_version}: ${RULES_VERSION.split('-').reverse().join('.')}`;
+
+const EXPORTS: { kind: ExportKind; label: string }[] = [
+  { kind: 'csv', label: t.report_export_csv },
+  { kind: 'xlsx', label: t.report_export_xlsx },
+  { kind: 'pdf', label: t.report_export_pdf },
+];
 
 const isProfile = (value: string): value is Profile => PROFILES.some((p) => p.value === value);
 
@@ -64,8 +71,13 @@ export class PackageCheck extends Component<{
   @tracked orphanSignatures: string[] = [];
   /** Пути, отмеченные пользователем как сканы с бумажного оригинала: E03 для них не проверяется. */
   @tracked scanned: string[] = [];
+  /** Какой файл выгрузки сейчас готовится (задача 1.5). */
+  @tracked exporting: ExportKind | null = null;
+  @tracked exportError = '';
   checkedFiles: FileDTO[] | null = null;
   entries: PackageEntry[] = [];
+  /** Время последней проверки, мс: идёт в отчёт и в имя файла выгрузки. */
+  checkedAt = 0;
   run = 0;
 
   /** Отмеченные сканы среди проверенных файлов. */
@@ -79,10 +91,13 @@ export class PackageCheck extends Component<{
   get scannedItems() {
     return this.scannedInCheck.map((path) => ({ path }));
   }
-  recheck() {
+  /** Проверенные файлы с отметками «скан с бумажного оригинала». */
+  effectiveEntries(): PackageEntry[] {
     const scanned = new Set(this.scanned);
-    const entries = this.entries.map((e) => (scanned.has(e.path) ? { ...e, scannedOriginal: true } : e));
-    this.findings = checkPackage(entries, { profile: this.profile, timeZone: currentTimeZone() });
+    return this.entries.map((e) => (scanned.has(e.path) ? { ...e, scannedOriginal: true } : e));
+  }
+  recheck() {
+    this.findings = checkPackage(this.effectiveEntries(), { profile: this.profile, timeZone: currentTimeZone() });
   }
 
   get profiles() {
@@ -103,6 +118,18 @@ export class PackageCheck extends Component<{
   get signatureSummary() {
     const signed = this.signatureRows.filter((row) => !row.missing).length;
     return `${t.signatures_summary}: ${signed} / ${this.signatureRows.length}.`;
+  }
+  get exports() {
+    return EXPORTS.map((e) => ({ ...e, running: this.exporting === e.kind }));
+  }
+  get isExporting() {
+    return this.exporting !== null;
+  }
+  /** Файлы без CRC32: в перечне колонка у них пустая. Зависит от findings, чтобы пересчитываться после проверки. */
+  get missingCrc32() {
+    if (!this.findings) return '';
+    const count = this.entries.filter((e) => !e.crc32).length;
+    return count ? `${t.report_missing_crc32}: ${count}. ${t.report_missing_crc32_hint}` : '';
   }
   get hasOrphanSignatures() {
     return this.orphanSignatures.length > 0;
@@ -149,6 +176,8 @@ export class PackageCheck extends Component<{
       if (run !== this.run) return;
       this.entries = entries;
       this.checkedFiles = files;
+      this.checkedAt = Date.now();
+      this.exportError = '';
       this.fileCount = entries.length;
       this.recheck();
       const overview = signatureOverview(entries);
@@ -170,6 +199,29 @@ export class PackageCheck extends Component<{
   unmarkScanned = (path: string) => {
     this.scanned = this.scanned.filter((p) => p !== path);
     this.recheck();
+  };
+  onExport = async (kind: ExportKind) => {
+    if (!this.findings || this.exporting) return;
+    this.exporting = kind;
+    this.exportError = '';
+    try {
+      // Лениво: fflate, писатель PDF и шрифты грузятся только при первой выгрузке.
+      const { buildExport, download } = await import('@/report/export');
+      download(
+        await buildExport(kind, {
+          entries: this.effectiveEntries(),
+          findings: this.findings,
+          profile: this.profile,
+          checkedAt: this.checkedAt,
+          timeZone: currentTimeZone(),
+        }),
+      );
+    } catch (error) {
+      console.error(error);
+      this.exportError = `${t.report_export_failed}: ${error instanceof Error ? error.message : String(error)}`;
+    } finally {
+      this.exporting = null;
+    }
   };
   selectFilter = (filter: Filter) => {
     this.filter = filter;
@@ -265,6 +317,28 @@ export class PackageCheck extends Component<{
             </ul>
           </div>
         {{/if}}
+
+        <section class='mt-6' data-test-export>
+          <h3 class='font-semibold'>{{t.report_export_title}}</h3>
+          <p class='mt-1 text-sm text-gray-500'>{{t.report_export_note}}</p>
+          {{#if this.missingCrc32}}
+            <p class='mt-1 text-sm text-yellow-800' data-test-export-missing-crc>{{this.missingCrc32}}</p>
+          {{/if}}
+          <div class='mt-2 flex flex-wrap gap-2'>
+            {{#each this.exports as |e|}}
+              <button
+                type='button'
+                data-test-export-button={{e.kind}}
+                class='rounded px-3 py-1 text-sm font-semibold text-gray-900 ring-1 ring-inset ring-gray-300 hover:bg-blue-200 disabled:opacity-50'
+                disabled={{this.isExporting}}
+                {{on 'click' (fn this.onExport e.kind)}}
+              >{{if e.running t.report_export_running e.label}}</button>
+            {{/each}}
+          </div>
+          {{#if this.exportError}}
+            <p class='mt-2 text-sm text-red-700' data-test-export-error>{{this.exportError}}</p>
+          {{/if}}
+        </section>
 
         <section class='mt-6' data-test-signatures>
           <h3 class='font-semibold'>{{t.signatures_title}}</h3>
