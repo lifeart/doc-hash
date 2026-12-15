@@ -24,9 +24,9 @@ ELECTRON_SKIP_BINARY_DOWNLOAD=1 npx pnpm@8 install --frozen-lockfile
 npx pnpm@8 dev                 # приложение: http://localhost:5173/, тесты в браузере: /tests.html
 npx tsc --noEmit               # типы (сейчас чисто)
 npx pnpm@8 build               # tsc && vite build
-# чистые тесты без браузера (после задачи 0.1 — скрипт test:node, нужен devDependency tsx):
+npx pnpm@8 run test:node       # чистые тесты без браузера: qunit + tsx, src/tests/node/**/*-test.ts
+npx pnpm@8 run test:browser    # tests.html в headless Chromium (Playwright); один раз: npx pnpm@8 exec playwright install chromium
 npx qunit --require tsx 'spec/*-test.ts'   # спецификации, пока модули не написаны — упадут на импорте
-npx qunit --require tsx 'src/tests/node/**/*-test.ts'
 ```
 
 ## Карта кода (коммит e68bded)
@@ -41,9 +41,9 @@ npx qunit --require tsx 'src/tests/node/**/*-test.ts'
 | `src/utils/document-patcher.ts`, `public/template_1.docx` | Не используются | — |
 | `src/components/*.gts` | Формы, список ролей, печать | `FileForm` — только `<input type=file multiple>`, без папок и drag-and-drop |
 | `src/web-component.ts` | `<doc-hash>` веб-компонент | — |
-| `src/tests/` | QUnit, запускаются только в браузере (`tests.html`) | В CI не запускаются |
-| `vite.config.mts` | Сборка | `rollupOptions` лежит на верхнем уровне, а не в `build`, поэтому `tests.html` не попадает в сборку |
-| `.github/workflows/` | Деплой на GitHub Pages | Тестов нет |
+| `src/tests/` | QUnit: `node/` — чистые (node и браузер), `unit/`, `integration/` — только браузер (`tests.html`); `ci-reporter.ts` отдаёт итог в `window.__qunitResults` для `tools/test-browser.mjs` | — |
+| `vite.config.mts` | Сборка, `tests.html` входит в `build.rollupOptions.input` | — |
+| `.github/workflows/` | `test.yml` — tsc, сборка, test:node, test:browser на каждый PR; `static.yml` — деплой на GitHub Pages только после `test.yml` | — |
 | `index.html` | Есть `site.webmanifest` | Нет service worker — без сети не открывается |
 
 Целевая структура (новые модули — контракты в `docs/agents/reference/` и в задачах):
@@ -62,7 +62,7 @@ src/scan/                  сканер пакета: папка → PackageEntr
 1. Задачи лежат в `docs/agents/tasks/`, порядок: 0.1 → 0.2 → 0.3 → 0.4 → 0.5 → 0.6 → 1.1 → … → 1.6. Зависимости указаны в каждой.
 2. Одна задача — одна ветка и один PR. Название ветки `task/0-3-hash-worker`.
 3. Прочитать «Готово, когда» и тесты задачи до начала работы.
-4. Тесты-спецификации лежат в `spec/` (в корне репозитория, вне `tsconfig` include, чтобы не ломать `tsc` и сборку) и не подключены к общему прогону, потому что импортируют ещё не написанные модули. Когда задача реализует модуль — перенести её спецификации в `src/tests/node/` (чистые тесты: идут и в node через `test:node`, и в браузере — добавить этот glob в `src/tests/index.ts`) и сделать их зелёными. Тесты компонентов — как раньше, в `src/tests/unit/` и `integration/`. Менять ожидания в спецификации можно только с объяснением в PR.
+4. Тесты-спецификации лежат в `spec/` (в корне репозитория, вне `tsconfig` include, чтобы не ломать `tsc` и сборку) и не подключены к общему прогону, потому что импортируют ещё не написанные модули. Когда задача реализует модуль — перенести её спецификации в `src/tests/node/` (чистые тесты: идут и в node через `test:node`, и в браузере — glob уже подключён в `src/tests/index.ts`) и сделать их зелёными. Тесты компонентов — как раньше, в `src/tests/unit/` и `integration/`. Менять ожидания в спецификации можно только с объяснением в PR.
 5. `docs/agents/reference/` — эталонная реализация контрактов, на которой спецификации проверены (18/18). Её можно взять за основу, но код должен соответствовать стилю проекта.
 
 ## Правила для кода

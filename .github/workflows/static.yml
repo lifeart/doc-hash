@@ -21,29 +21,24 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Single deploy job since we're just deploying
+  # Tests must pass before anything is published. The test job builds dist/
+  # (pnpm 8, --frozen-lockfile, ELECTRON_SKIP_BINARY_DOWNLOAD=1) and, with
+  # upload-dist, uploads it as the Pages artifact once every test is green,
+  # so the deployed site is exactly the build that was tested.
+  test:
+    uses: ./.github/workflows/test.yml
+    with:
+      upload-dist: true
+
   deploy:
+    needs: test
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - uses: wyvox/action-setup-pnpm@v3
-        with:
-          node-version: "20"
-      - name: Install dependencies
-        run: pnpm install
-      - name: Build
-        run: pnpm run build
       - name: Setup Pages
         uses: actions/configure-pages@v4
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          # Upload dist folder
-          path: './dist'
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4

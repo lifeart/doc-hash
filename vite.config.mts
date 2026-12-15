@@ -16,10 +16,12 @@ export default defineConfig(({ mode }) => ({
     compiler(mode),
   ],
   base: "",
-  rollupOptions: {
-    input: {
-      main: "index.html",
-      tests: "tests.html",
+  build: {
+    rollupOptions: {
+      input: {
+        main: "index.html",
+        tests: "tests.html",
+      },
     },
   },
   resolve: {
