@@ -1,20 +1,27 @@
 import { Component } from '@lifeart/gxt';
 import { style } from '@/utils/print-style';
-import { type User, algos, AlgorithmType } from './../utils/constants';
+import {
+  type User,
+  algos,
+  AlgorithmType,
+  formatHash,
+} from './../utils/constants';
+import type { HexCase } from '@/utils/checksum';
 import { t } from '@/utils/t';
 import { DocumentDTO, FileDTO } from '@/utils/file-manager';
 
 function nameForAlgo(algo: AlgorithmType) {
   return algos.find((a) => a.value === algo)?.label || '';
 }
-function hashForFile(file: FileDTO, algo: AlgorithmType) {
-  return file.hash[algo] || '';
+function hashForFile(file: FileDTO, algo: AlgorithmType, crc32Case?: HexCase) {
+  return formatHash(algo, file.hash[algo], crc32Case);
 }
 
 export class Print extends Component<{
   Args: {
     hidePrintButton?: boolean;
     selectedAlgo: AlgorithmType[];
+    crc32Case?: HexCase;
     doc: DocumentDTO;
     files: FileDTO[];
     users: User[];
@@ -89,7 +96,7 @@ export class Print extends Component<{
               </td>
               <td class='text-center font-bold' colspan='5'>
                 {{#if this.singleFileMode}}
-                  {{hashForFile this.firstFile this.firstAlgo.value}}
+                  {{hashForFile this.firstFile this.firstAlgo.value @crc32Case}}
                 {{/if}}
               </td>
           </tr> 
@@ -100,7 +107,7 @@ export class Print extends Component<{
                 {{algo.label}}
               </td>
               <td class='text-center font-bold' colspan='5'>
-                {{hashForFile this.firstFile algo.value}}
+                {{hashForFile this.firstFile algo.value @crc32Case}}
               </td>
             </tr> 
           {{/each}}
@@ -136,10 +143,10 @@ export class Print extends Component<{
             {{#if (not this.singleFileMode)}}
               <td class='text-center' colspan='2'>
                 {{#if this.singleAlgoMode}}
-                  {{hashForFile model this.firstAlgo.value}}
+                  {{hashForFile model this.firstAlgo.value @crc32Case}}
                 {{else}}
                   {{#each this.selectedAlgo key="value" sync=true as |algo|}}
-                    {{algo.label}}: {{hashForFile model algo.value}}<br>
+                    {{algo.label}}: {{hashForFile model algo.value @crc32Case}}<br>
                   {{/each}}
                 {{/if}}
               </td>

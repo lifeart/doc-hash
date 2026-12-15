@@ -1,6 +1,7 @@
 import { tracked } from '@lifeart/gxt';
 import { read } from './persisted';
 import { AlgorithmType } from './constants';
+import { formatFileDate } from './time-zone';
 import type { PickedFile } from '@/scan/collect';
 import { keyForPath, normalizeRelativePath } from '@/scan/paths';
 
@@ -78,6 +79,7 @@ export class FileDTO {
   hash = {
     [AlgorithmType.MD5]: '',
     [AlgorithmType.SHA1]: '',
+    [AlgorithmType.SHA256]: '',
     [AlgorithmType.CRC32]: '',
   }
   @tracked fileSize: number = 0;
@@ -91,17 +93,7 @@ export class FileDTO {
     return this.fileSize.toLocaleString('ru-RU');
   }
   get fileLastModified() {
-    return this.file?.lastModified
-      ? new Date(this.file.lastModified).toLocaleString('ru-RU', {
-          timeZone: 'Europe/Moscow',
-          second: undefined,
-          month: '2-digit',
-          day: '2-digit',
-          hour: '2-digit',
-          year: 'numeric',
-          minute: '2-digit',
-        })
-      : '';
+    return this.file?.lastModified ? formatFileDate(this.file.lastModified) : '';
   }
   constructor(file: File, relativePath: string = file.webkitRelativePath || file.name) {
     this.relativePath = normalizeRelativePath(relativePath);

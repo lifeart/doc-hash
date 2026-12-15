@@ -8,10 +8,14 @@ import { Print } from '@/components/Print';
 import { Panel } from '@/components/Panel';
 import {
   AlgorithmType,
-  algos,
+  parseAlgoSelection,
+  parseHexCase,
+  toggleAlgo,
   type User,
   type DocumentField,
 } from '@/utils/constants';
+import type { HexCase } from '@/utils/checksum';
+import { currentTimeZone } from '@/utils/time-zone';
 import { createAssuranceSheet } from '@/utils/document-creator';
 import {
   onWriteError,
@@ -36,10 +40,20 @@ type HashRun = { epoch: number; controller: AbortController; done: Promise<void>
 removeLegacyKeys();
 import type { PickedFile } from './scan/collect';
 
+/** Выбор алгоритмов; старый формат `algo` (одно имя) переписывается в JSON-массив. */
+function readSelectedAlgos(): AlgorithmType[] {
+  const raw = read('algo', '');
+  const selected = parseAlgoSelection(raw);
+  const stored = JSON.stringify(selected);
+  if (raw !== stored) write('algo', stored);
+  return selected;
+}
+
 export default class App extends Component {
   epoch = 0;
   @tracked doc = new DocumentDTO();
-  @tracked selectedAlgo = [read('algo', algos[0].value) as AlgorithmType];
+  @tracked selectedAlgo: AlgorithmType[] = readSelectedAlgos();
+  @tracked crc32Case: HexCase = parseHexCase(read('crc32Case', 'upper'));
   @tracked
   users: User[] = JSON.parse(
     read(
@@ -67,21 +81,16 @@ export default class App extends Component {
     dto[field] = value;
     write(field, value as string);
   };
-  selectAlgo = (name: AlgorithmType) => {
+  onToggleAlgo = (name: AlgorithmType) => {
+    const next = toggleAlgo(this.selectedAlgo, name);
+    if (next.join() === this.selectedAlgo.join()) return;
     this.epoch++;
-    const algos = this.selectedAlgo;
-    if (this.allowMultiHashMode) {
-      this.selectedAlgo = algos.includes(name)
-        ? algos.filter((algo) => algo !== name)
-        : [...algos, name];
-    } else {
-      this.selectedAlgo = [name];
-    }
-
-    if (this.selectedAlgo.length === 0) {
-      this.selectedAlgo = [algos[0]];
-    }
-    write('algo', name);
+    this.selectedAlgo = next;
+    write('algo', next);
+  };
+  onCrc32CaseChange = (value: HexCase) => {
+    this.crc32Case = value;
+    write('crc32Case', value);
   };
   onRemoveUser = (user: User) => {
     this.users = this.users.filter((u) => u !== user);
@@ -130,6 +139,7 @@ export default class App extends Component {
     renderComponent(
       new Print({
         selectedAlgo: this.selectedAlgo,
+        crc32Case: this.crc32Case,
         files: this.models,
         doc: this.doc,
         users: this.users,
@@ -144,13 +154,18 @@ export default class App extends Component {
     win.document.close();
     win.focus();
   };
+  // Номер последнего запроса DOCX: ответ более старого запроса не затирает новый.
+  documentRequest = 0;
   generateDocument = (epoch: number) => {
+    const request = ++this.documentRequest;
     createAssuranceSheet({
       hashFunction: this.selectedAlgo,
+      crc32Case: this.crc32Case,
       users: this.users,
       files: this.models,
       doc: this.doc,
     }).then((blob) => {
+      if (request !== this.documentRequest) return;
       if (this.epoch !== epoch) {
         this.setDocument(null);
         return;
@@ -164,7 +179,7 @@ export default class App extends Component {
     }, 0);
     return `${t.iul}_${new Date()
       .toLocaleString('ru-RU', {
-        timeZone: 'Europe/Moscow',
+        timeZone: currentTimeZone(),
         dateStyle: 'short',
         timeStyle: 'short',
       })
@@ -262,6 +277,8 @@ export default class App extends Component {
   effects = [
     effect(() => {
       const { isFormInvalid } = this;
+      // Смена регистра CRC32 меняет только текст листа — пересобрать DOCX.
+      void this.crc32Case;
       Promise.resolve().then(() => {
         this.setDocument(null);
         if (!isFormInvalid) {
@@ -281,29 +298,8 @@ export default class App extends Component {
   get progressWidth() {
     return `${this.progress?.percents ?? 100}%`;
   }
-  allowMultiHashMode = false
-  addDocumentEventHandler = (_: HTMLDivElement) => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      const isShiftKey = e.shiftKey;
-      if (isShiftKey) {
-        this.allowMultiHashMode = true;
-      }
-    }
-    const onKeyUp = (e: KeyboardEvent) => {
-      const isShiftKey = e.key === 'Shift';
-      if (isShiftKey) {
-        this.allowMultiHashMode = false;
-      }
-    }
-    document.addEventListener('keyup', onKeyUp);
-    document.addEventListener('keydown', onKeyDown);
-    return () => {
-      document.removeEventListener('keyup', onKeyUp);
-      document.removeEventListener('keydown', onKeyDown);
-    }
-  }
   <template>
-    <div {{this.addDocumentEventHandler}} class='mx-auto max-w-7xl px-4 sm:px-6 lg:px-8' {{this.cleanup}}>
+    <div class='mx-auto max-w-7xl px-4 sm:px-6 lg:px-8' {{this.cleanup}}>
       <div class='mx-auto max-w-3xl'>
         <div class='pb-5'>
           <div class='py-3'>
@@ -334,7 +330,9 @@ export default class App extends Component {
                 <div class='flex-auto'>
                   <Algorithms
                     @selected={{this.selectedAlgo}}
-                    @onSelect={{this.selectAlgo}}
+                    @onToggle={{this.onToggleAlgo}}
+                    @crc32Case={{this.crc32Case}}
+                    @onCrc32CaseChange={{this.onCrc32CaseChange}}
                   />
                 </div>
               </div>
@@ -364,6 +362,7 @@ export default class App extends Component {
                 @users={{this.users}}
                 @doc={{this.doc}}
                 @selectedAlgo={{this.selectedAlgo}}
+                @crc32Case={{this.crc32Case}}
                 @hidePrintButton={{true}}
               />
             </div>
