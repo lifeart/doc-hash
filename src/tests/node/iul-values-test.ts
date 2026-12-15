@@ -1,4 +1,4 @@
-// Задача 1.1/1.3. Разбор значений, как их пишут в реальных ИУЛ.
+// Задача 1.1/1.3 (перенесено из spec/). Разбор значений, как их пишут в реальных ИУЛ.
 import { module, test } from 'qunit';
 import { parseSize, parseChangedAt, parseSignDate } from '@/utils/iul-values';
 import samples from '@/tests/fixtures/real-samples.json';

@@ -1,0 +1,195 @@
+import { Component, tracked } from '@lifeart/gxt';
+import { t } from '@/utils/t';
+import { read, write } from '@/utils/persisted';
+import { AlgorithmType } from '@/utils/constants';
+import type { FileDTO } from '@/utils/file-manager';
+import { checkPackage } from '@/rules/engine';
+import { RULE_MESSAGES } from '@/rules/messages';
+import type { Finding, PackageEntry, Profile, Severity } from '@/rules/types';
+import { collectEntries, type CheckSource } from '@/scan/check-input';
+
+type Filter = 'all' | Severity;
+
+const PROFILES: { value: Profile; label: string }[] = [
+  { value: 'federal', label: t.profile_federal },
+  { value: 'crimea', label: t.profile_crimea },
+];
+
+const FILTERS: { value: Filter; label: string }[] = [
+  { value: 'all', label: t.filter_all },
+  { value: 'error', label: t.filter_errors },
+  { value: 'warning', label: t.filter_warnings },
+];
+
+const isProfile = (value: string): value is Profile => PROFILES.some((p) => p.value === value);
+
+function toggleClass(active: boolean, index: number, count: number) {
+  return [
+    active ? 'bg-blue-100' : 'bg-white',
+    index === 0 ? 'rounded-l-md' : '-ml-px',
+    index === count - 1 ? 'rounded-r-md' : '',
+  ].join(' ');
+}
+
+function toSources(files: FileDTO[]): CheckSource[] {
+  return files.map((model) => ({
+    relativePath: model.relativePath,
+    size: model.fileSize,
+    lastModified: model.lastModified,
+    file: model.file,
+    crc32: model.hash[AlgorithmType.CRC32],
+  }));
+}
+
+export class PackageCheck extends Component<{
+  Args: { files: FileDTO[] };
+}> {
+  @tracked profile: Profile = (() => {
+    const saved = read('checkProfile', 'federal');
+    return isProfile(saved) ? saved : 'federal';
+  })();
+  @tracked filter: Filter = 'all';
+  @tracked findings: Finding[] | null = null;
+  @tracked fileCount = 0;
+  @tracked isChecking = false;
+  checkedFiles: FileDTO[] | null = null;
+  entries: PackageEntry[] = [];
+  run = 0;
+
+  get profiles() {
+    return PROFILES.map((p, i) => ({ ...p, class: toggleClass(p.value === this.profile, i, PROFILES.length) }));
+  }
+  get filters() {
+    return FILTERS.map((f, i) => ({ ...f, class: toggleClass(f.value === this.filter, i, FILTERS.length) }));
+  }
+  get errorCount() {
+    return this.findings?.filter((f) => f.severity === 'error').length ?? 0;
+  }
+  get warningCount() {
+    return this.findings?.filter((f) => f.severity === 'warning').length ?? 0;
+  }
+  get summary() {
+    return `${t.package_check_files}: ${this.fileCount}. ${t.filter_errors}: ${this.errorCount}. ${t.filter_warnings}: ${this.warningCount}.`;
+  }
+  get isChecked() {
+    return this.findings !== null;
+  }
+  get hasFindings() {
+    return !!this.findings?.length;
+  }
+  get isStale() {
+    return this.isChecked && this.checkedFiles !== this.args.files;
+  }
+  /** Замечания по файлам, с учётом фильтра. */
+  get groups() {
+    const byPath = new Map<string, { path: string; items: { key: string; label: string; class: string; title: string; hint: string; source: string }[] }>();
+    for (const finding of this.findings ?? []) {
+      if (this.filter !== 'all' && finding.severity !== this.filter) continue;
+      const message = RULE_MESSAGES[finding.code];
+      const group = byPath.get(finding.path) ?? { path: finding.path, items: [] };
+      group.items.push({
+        key: finding.code,
+        label: finding.severity === 'error' ? t.severity_error : t.severity_warning,
+        class: finding.severity === 'error' ? 'text-red-700' : 'text-yellow-700',
+        title: message.title,
+        hint: message.hint,
+        source: `${t.package_check_source}: ${message.source}`,
+      });
+      byPath.set(finding.path, group);
+    }
+    return [...byPath.values()];
+  }
+
+  onCheck = async () => {
+    const run = ++this.run;
+    const files = this.args.files;
+    this.isChecking = true;
+    try {
+      const entries = await collectEntries(toSources(files));
+      if (run !== this.run) return;
+      this.entries = entries;
+      this.checkedFiles = files;
+      this.fileCount = entries.length;
+      this.findings = checkPackage(entries, { profile: this.profile });
+    } finally {
+      if (run === this.run) this.isChecking = false;
+    }
+  };
+  selectProfile = (profile: Profile) => {
+    this.profile = profile;
+    write('checkProfile', profile);
+    if (this.findings) {
+      this.findings = checkPackage(this.entries, { profile });
+    }
+  };
+  selectFilter = (filter: Filter) => {
+    this.filter = filter;
+  };
+
+  <template>
+    <div class='p-3'>
+      <div class='flex flex-wrap items-center gap-2'>
+        <span class='text-gray-700'>{{t.package_check_profile}}:</span>
+        <div class='isolate flex rounded-md shadow-sm'>
+          {{#each this.profiles as |p|}}
+            <button
+              type='button'
+              data-test-profile={{p.value}}
+              class='relative inline-flex items-center px-3 py-1 text-sm font-semibold text-gray-900 ring-1 ring-inset ring-gray-300 hover:bg-blue-200 focus:z-10'
+              class={{p.class}}
+              {{on 'click' (fn this.selectProfile p.value)}}
+            >{{p.label}}</button>
+          {{/each}}
+        </div>
+      </div>
+      <p class='mt-2 text-sm text-gray-500'>{{t.package_check_note}}</p>
+      <button
+        type='button'
+        data-test-check-package
+        class='mt-3 rounded w-full bg-slate-950 px-2 py-2 font-semibold text-white shadow hover:bg-slate-700 disabled:opacity-50'
+        disabled={{this.isChecking}}
+        {{on 'click' this.onCheck}}
+      >{{if this.isChecking t.package_check_running t.package_check_run}}</button>
+
+      {{#if this.isStale}}
+        <p class='mt-2 text-sm text-yellow-800'>{{t.package_check_stale}}</p>
+      {{/if}}
+
+      {{#if this.isChecked}}
+        <p class='mt-3 font-semibold' data-test-check-summary>{{this.summary}}</p>
+        {{#if this.hasFindings}}
+          <div class='mt-2 isolate flex rounded-md shadow-sm'>
+            {{#each this.filters as |f|}}
+              <button
+                type='button'
+                data-test-filter={{f.value}}
+                class='relative inline-flex justify-center items-center flex-grow px-3 py-1 text-sm font-semibold text-gray-900 ring-1 ring-inset ring-gray-300 hover:bg-blue-200 focus:z-10'
+                class={{f.class}}
+                {{on 'click' (fn this.selectFilter f.value)}}
+              >{{f.label}}</button>
+            {{/each}}
+          </div>
+          <ul class='mt-3 space-y-3'>
+            {{#each this.groups key='path' as |group|}}
+              <li data-test-check-file>
+                <div class='font-semibold break-all'>{{group.path}}</div>
+                <ul class='mt-1 ml-4 space-y-1'>
+                  {{#each group.items key='key' as |item|}}
+                    <li class='text-sm' data-test-finding={{item.key}}>
+                      <span class={{item.class}}>{{item.label}}:</span>
+                      {{item.title}}.
+                      <span class='text-gray-700'>{{item.hint}}</span>
+                      <span class='block text-xs text-gray-500'>{{item.source}}</span>
+                    </li>
+                  {{/each}}
+                </ul>
+              </li>
+            {{/each}}
+          </ul>
+        {{else}}
+          <p class='mt-2 text-green-700'>{{t.package_check_no_findings}}</p>
+        {{/if}}
+      {{/if}}
+    </div>
+  </template>
+}

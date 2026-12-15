@@ -1,6 +1,6 @@
 # Правила проверки пакета (этап 1)
 
-Контракт движка: `checkPackage(entries: PackageEntry[], options?: RuleOptions): Finding[]` (`src/rules/`). Типы — в `docs/agents/reference/src/rules/types.ts` комплекта. Эталон поведения — `tools/testset/check.py` и `src/tests/fixtures/expected.json`; спецификация — `spec/package-rules-test.ts`.
+Контракт движка: `checkPackage(entries: PackageEntry[], options?: RuleOptions): Finding[]` (`src/rules/`). Типы — в `docs/agents/reference/src/rules/types.ts` комплекта. Эталон поведения — `tools/testset/check.py` и `src/tests/fixtures/expected.json`; спецификация — `src/tests/node/package-rules-test.ts` (перенесена из `spec/` в задаче 1.1).
 
 ## Входные факты
 `PackageEntry`: `path` (относительный, с `/`, первая часть — корень пакета), `size`, `mtime` (ISO со смещением), `crc32` (8 hex заглавными или null), `hasTextLayer` (bool или null), `iul` (данные УЛ или null).
@@ -41,4 +41,5 @@
 ## Как добавить правило
 1. Добавить код в конец `RuleCode`, строку в эту таблицу с источником.
 2. Добавить случай в `tools/testset/gen.py` и ожидание в `expected.json`; пересобрать: `python3 tools/testset/gen.py testdata/package && python3 tools/testset/build_manifest.py`.
-3. Обновить `check.py`, чтобы эталон и TS совпадали; прогнать `spec/package-rules-test.ts`.
+3. Обновить `check.py`, чтобы эталон и TS совпадали.
+4. В TS: объект `{ code, appliesTo, profiles?, test }` в массив `RULES` (`src/rules/rules.ts`) на место по порядку таблицы; классы файлов — `src/rules/files.ts`, индекс пакета для правил (пути, подписи, УЛ, одинаковые имена) — `src/rules/context.ts`; текст, подсказка и источник — `src/rules/messages.ts` (без него `tsc` не пройдёт). Прогнать `npx pnpm@8 run test:node` (`src/tests/node/package-rules-test.ts`).

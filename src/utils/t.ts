@@ -104,4 +104,22 @@ export const t = {
   pwa_offline_ready:
     'Приложение сохранено в браузере и дальше откроется без интернета.',
   pwa_close: 'Закрыть',
+  // Проверка пакета (задача 1.1)
+  package_check: 'Проверка пакета',
+  package_check_run: 'Проверить пакет',
+  package_check_running: 'Проверяем…',
+  package_check_profile: 'Требования',
+  profile_federal: 'Общие',
+  profile_crimea: 'Экспертиза Крыма',
+  filter_all: 'Все',
+  filter_errors: 'Ошибки',
+  filter_warnings: 'Предупреждения',
+  severity_error: 'Ошибка',
+  severity_warning: 'Предупреждение',
+  package_check_files: 'Файлов',
+  package_check_no_findings: 'Замечаний нет.',
+  package_check_source: 'Основание',
+  package_check_stale: 'Набор файлов изменился — проверьте пакет заново.',
+  package_check_note:
+    'Контрольные суммы сверяются, только если выбран CRC32 и данные УЛ лежат рядом в файле «имя.ИУЛ.json». Текстовый слой PDF пока не проверяется.',
 };

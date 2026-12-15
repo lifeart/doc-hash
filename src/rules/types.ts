@@ -56,3 +56,8 @@ export interface RuleOptions {
   /** Часовой пояс для даты изменения файла; по умолчанию Europe/Moscow. */
   timeZone?: string;
 }
+
+/** Профиль требований экспертизы. */
+export type Profile = NonNullable<RuleOptions['profile']>;
+
+export type Severity = Finding['severity'];
