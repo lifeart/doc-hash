@@ -42,7 +42,10 @@ export type RuleCode =
   | 'E10_iul_missing'
   | 'W01_name_over_44'
   | 'W02_crc_leading_zero_dropped'
-  | 'W03_same_name_other_folder';
+  | 'W03_same_name_other_folder'
+  // 1.2
+  | 'W04_fragment_gap'
+  | 'W05_iul_not_named';
 
 export interface Finding {
   path: string;

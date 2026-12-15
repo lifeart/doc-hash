@@ -1,8 +1,10 @@
 // Правила проверки пакета. Смысл, порядок и источники — docs/agents/rules.md.
 // Новое правило: код в конец RuleCode (types.ts), объект в RULES, текст в messages.ts.
+// Списки и пределы, которые меняются вместе с требованиями, — в config.ts.
 import type { PackageEntry, Profile, RuleCode } from './types';
 import type { RuleContext } from './context';
-import { baseName, extension, SIGNATURE_EXTENSIONS, stem, type FileKind } from './files';
+import { baseName, extension, fragmentOf, SIGNATURE_EXTENSIONS, stem, type FileKind } from './files';
+import { ALLOWED_EXTENSIONS, MAX_FILE_BYTES, MAX_NAME_LENGTH } from './config';
 import { compareCrc32, type ChecksumComparison } from '../utils/checksum';
 import { parseChangedAt, parseSignDate } from '../utils/iul-values';
 
@@ -16,19 +18,13 @@ export interface Rule {
   test(entry: PackageEntry, ctx: RuleContext): boolean;
 }
 
-export const ALLOWED_EXTENSIONS = new Set([
-  'pdf', 'doc', 'docx', 'odt', 'xls', 'xlsx', 'ods', 'xml', 'gge', 'ifc', 'zip',
-  'sig', 'p7s', 'sgn', 'sign',
-]);
-export const MAX_FILE_BYTES = 80 * 1024 * 1024;
-export const MAX_NAME_LENGTH_CRIMEA = 44;
-
 const SECTION = /(раздел|подраздел)\s*ПД\s*№\s*\d/iu;
 const FRAGMENT = /фрагмент/iu;
 const CRC32_ALGORITHM = /crc\s*-?\s*32/iu;
 
-const ALL: readonly FileKind[] = ['iul', 'placeholder', 'document'];
-const NOT_PLACEHOLDER: readonly FileKind[] = ['iul', 'document'];
+// УЛ без «.ИУЛ.» в имени проверяется как УЛ (плюс W05): без E03, E10 и сверки с данными УЛ.
+const ALL: readonly FileKind[] = ['iul', 'iul-unnamed', 'placeholder', 'document'];
+const NOT_PLACEHOLDER: readonly FileKind[] = ['iul', 'iul-unnamed', 'document'];
 const DOCUMENT: readonly FileKind[] = ['document'];
 
 /** Сверка суммы из УЛ с CRC32 файла; null — сверять нечем или в УЛ другой алгоритм. */
@@ -87,8 +83,8 @@ export const RULES: readonly Rule[] = [
   {
     code: 'W01_name_over_44',
     appliesTo: ALL,
-    profiles: ['crimea'],
-    test: (e) => [...baseName(e.path)].length > MAX_NAME_LENGTH_CRIMEA,
+    profiles: Object.keys(MAX_NAME_LENGTH) as Profile[],
+    test: (e, ctx) => [...baseName(e.path)].length > (MAX_NAME_LENGTH[ctx.profile] ?? Infinity),
   },
   {
     code: 'W03_same_name_other_folder',
@@ -133,5 +129,20 @@ export const RULES: readonly Rule[] = [
     code: 'E04_changed_after_signing',
     appliesTo: DOCUMENT,
     test: changedAfterSigning,
+  },
+  // 1.2: фрагменты и УЛ без «.ИУЛ.» в имени
+  {
+    // Пропущен предыдущий номер: «Фрагмент 1» и «Фрагмент 3»; «Фрагмент 2» без «Фрагмент 1».
+    code: 'W04_fragment_gap',
+    appliesTo: DOCUMENT,
+    test: (e, ctx) => {
+      const fragment = fragmentOf(e.path);
+      return !!fragment && fragment.n > 1 && !ctx.hasFragment(fragment.key, fragment.n - 1);
+    },
+  },
+  {
+    code: 'W05_iul_not_named',
+    appliesTo: ['iul-unnamed'],
+    test: () => true,
   },
 ];

@@ -120,6 +120,7 @@ export const t = {
   package_check_no_findings: 'Замечаний нет.',
   package_check_source: 'Основание',
   package_check_stale: 'Набор файлов изменился — проверьте пакет заново.',
+  package_check_rules_version: 'Версия правил', // задача 1.2
   package_check_note:
     'Контрольные суммы сверяются, только если выбран CRC32 и данные УЛ лежат рядом в файле «имя.ИУЛ.json». Текстовый слой PDF пока не проверяется.',
 };

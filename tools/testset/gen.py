@@ -126,6 +126,15 @@ for i in range(100000):
 p = doc(os.path.join(B, 'Раздел ПД №15 ЭЭ ТСТ-01-ЭЭ.pdf'), '-', '-', '09.12.2026 12:00:00', kind='raw', raw=raw)
 sign(p); ip = iul(p, 'ТСТ-01-ЭЭ', 'Раздел 15', '10.12.2026', crc_written=f'{zlib.crc32(raw):X}'); sign(ip)
 exp(p, ['E03_no_text_layer', 'W02_crc_leading_zero_dropped']); exp(ip, [])
+# фрагменты: пропуск номера («Фрагмент 1» и «Фрагмент 3») и «Фрагмент 2» без «Фрагмент 1»
+for n, i, rules in [('ИОС3', 1, []), ('ИОС3', 3, ['W04_fragment_gap']), ('ИОС4', 2, ['W04_fragment_gap'])]:
+    p, ip = full(os.path.join(B, f'Раздел ПД №5 {n} ТСТ-01-{n} Фрагмент {i}.pdf'), f'ТСТ-01-{n}',
+                 f'Подраздел {n[-1]}, фрагмент {i}'); exp(p, rules); exp(ip, [])
+# УЛ назван по обозначению («…-УЛ.pdf»), без «.ИУЛ.»: экспертиза его не распознает, и у документа нет УЛ
+p = doc(os.path.join(B, 'Раздел ПД №2 ПЗУ ТСТ-01-ПЗУ.pdf'), 'ТСТ-01-ПЗУ', 'Раздел 2', '09.12.2026 12:00:00'); sign(p)
+ip = iul(p, 'ТСТ-01-ПЗУ', 'Раздел 2', '10.12.2026'); up = p[:-len('.pdf')] + '-УЛ.pdf'
+os.rename(ip, up); os.remove(p[:-len('.pdf')] + '.ИУЛ.json'); sign(up)
+exp(p, ['E10_iul_missing']); exp(up, ['W05_iul_not_named'])
 if BIG:
     p = os.path.join(B, 'Раздел ПД №16 ИОС2 ТСТ-01-ИОС2.pdf')
     with open(p, 'wb') as f: f.write(b'%PDF-1.4\n'); f.truncate(81 * 1024 * 1024)
