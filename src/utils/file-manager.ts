@@ -1,21 +1,35 @@
 import { tracked } from '@lifeart/gxt';
 import { read } from './persisted';
 import { AlgorithmType } from './constants';
+import type { PickedFile } from '@/scan/collect';
+import { keyForPath, normalizeRelativePath } from '@/scan/paths';
 
 const fileSet: Set<FileDTO> = new Set();
 
-function keyForFile(file: File) {
-  return `${file.name}_${file.size}_${file.lastModified}`;
-}
-
-export function addFilesToDto(files: FileList) {
-  const existingFiles = Array.from(fileSet);
-  for (let file of files) {
-    const key = keyForFile(file);
-    if (existingFiles.some((el) => el.key === key)) {
+/**
+ * Добавляет файлы с путями в набор. Ключ — путь: файлы с одним именем в разных папках —
+ * разные записи; тот же путь с тем же размером и временем пропускается, а с другим —
+ * заменяет прежнюю запись (файл изменился, суммы посчитаются заново).
+ */
+export function addPickedFiles(picked: PickedFile[]) {
+  const byKey = new Map<string, FileDTO>();
+  for (const model of fileSet) {
+    byKey.set(model.key, model);
+  }
+  for (const { file, relativePath } of picked) {
+    const existing = byKey.get(keyForPath(relativePath));
+    if (
+      existing &&
+      existing.fileSize === file.size &&
+      existing.lastModified === file.lastModified
+    ) {
       continue;
     }
-    const model = new FileDTO(file);
+    const model = new FileDTO(file, relativePath);
+    byKey.set(model.key, model);
+  }
+  fileSet.clear();
+  for (const model of byKey.values()) {
     fileSet.add(model);
   }
   return Array.from(fileSet);
@@ -56,6 +70,8 @@ export class DocumentDTO {
 
 export class FileDTO {
   key: string = '';
+  /** Путь в пакете с '/': `webkitRelativePath` или путь из обхода папки; для одиночного файла — имя. */
+  relativePath: string = '';
   @tracked
   file: null | File = null;
   @tracked
@@ -67,6 +83,10 @@ export class FileDTO {
   @tracked fileSize: number = 0;
   @tracked fileName: string = '';
   @tracked lastModified: number = 0;
+  /** Для `toPackageEntries` (`PackageFileSource`). */
+  get size() {
+    return this.fileSize;
+  }
   get formattedSize() {
     return this.fileSize.toLocaleString('ru-RU');
   }
@@ -83,9 +103,9 @@ export class FileDTO {
         })
       : '';
   }
-  constructor(file: File) {
-    const key = keyForFile(file);
-    this.key = key;
+  constructor(file: File, relativePath: string = file.webkitRelativePath || file.name) {
+    this.relativePath = normalizeRelativePath(relativePath);
+    this.key = keyForPath(this.relativePath);
     this.fileName = file.name;
     this.fileSize = file.size;
     this.lastModified = file.lastModified;
