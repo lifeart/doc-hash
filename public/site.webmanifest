@@ -1,25 +1,35 @@
 {
-  "name": "Конструктор ИУЛ",
+  "id": "./",
+  "name": "Конструктор ИУЛ — контрольные суммы файлов проектной документации",
   "short_name": "ИУЛ",
+  "description": "Считает контрольные суммы файлов проектной документации и формирует ИУЛ. Работает в браузере без отправки файлов, в том числе без интернета.",
+  "lang": "ru",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#269",
+  "background_color": "#269",
+  "categories": ["productivity", "utilities"],
   "icons": [
     {
       "src": "./android-chrome-192x192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "maskable"
-    },
-    {
-      "src": "./android-chrome-192x192.png",
-      "sizes": "192x192",
-      "type": "image/png"
+      "purpose": "any"
     },
     {
       "src": "./android-chrome-512x512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./android-chrome-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
     }
-  ],
-  "theme_color": "#269",
-  "background_color": "#269",
-  "display": "standalone"
+  ]
 }
