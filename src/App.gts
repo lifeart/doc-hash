@@ -10,9 +10,7 @@ import {
   AlgorithmType,
   algos,
   type User,
-  getHash,
   type DocumentField,
-  CHUNK_SIZE,
 } from '@/utils/constants';
 import { createAssuranceSheet } from '@/utils/document-creator';
 import {
@@ -30,7 +28,9 @@ import {
   removeFile,
 } from './utils/file-manager';
 import { Progress } from './utils/progress';
-import { delay } from './utils/timers';
+import { getHashPool, isAbortError } from './workers/hash-pool';
+
+type HashRun = { epoch: number; controller: AbortController; done: Promise<void> };
 
 // Старые версии хранили DOCX как data URL в localStorage — убираем при старте.
 removeLegacyKeys();
@@ -178,53 +178,84 @@ export default class App extends Component {
       this.documentUrl.revoke();
     };
   };
-  async calcFileHashes(models: FileDTO[], algos: AlgorithmType[], epoch: number) {
-    while (this.progress) {
-      await delay(100);
+  hashRuns = new Set<HashRun>();
+  // Запуски с тем же epoch идут друг за другом; смена алгоритмов (новый epoch)
+  // отменяет прежние запуски, и воркеры останавливаются сразу.
+  calcFileHashes(models: FileDTO[], algos: AlgorithmType[], epoch: number) {
+    const previous = [...this.hashRuns];
+    for (const run of previous) {
+      if (run.epoch !== epoch) run.controller.abort();
     }
-    if (this.epoch !== epoch) {
-      return;
-    }
-    for (let algo of algos) {
-      const modelsToProcess = models.filter(
-        (model) => model.file && !model.hash[algo],
-      );
-      let chunksToProcess = modelsToProcess.reduce((acc, model) => {
-        return acc + (Math.floor(model.file!.size / CHUNK_SIZE) || 1);
-      }, 0);
-      let processedChunks = 0;
-      for (let model of modelsToProcess) {
-        if (this.epoch !== epoch) {
-          return;
-        }
-        const file = model.file!;
-        const chunksForFile = Math.floor(file.size / CHUNK_SIZE) || 1;
-        const progress = new Progress(
-          () => this.epoch === epoch,
-          chunksToProcess,
-          processedChunks,
-        );
+    const controller = new AbortController();
+    const run: HashRun = {
+      epoch,
+      controller,
+      done: (async () => {
+        await Promise.all(previous.map((r) => r.done));
+        if (controller.signal.aborted || this.epoch !== epoch) return;
+        await this.hashModels(models, algos, epoch, controller.signal);
+      })()
+        .catch((e) => console.error(e))
+        .finally(() => {
+          this.hashRuns.delete(run);
+        }),
+    };
+    this.hashRuns.add(run);
+    return run.done;
+  }
+  async hashModels(
+    models: FileDTO[],
+    algos: AlgorithmType[],
+    epoch: number,
+    signal: AbortSignal,
+  ) {
+    const jobs = models
+      .map((model) => ({
+        model,
+        file: model.file,
+        missing: algos.filter((algo) => !model.hash[algo]),
+      }))
+      .filter((job) => job.file && job.missing.length);
+    if (!jobs.length) return;
 
-        try {
-          this.progress = progress;
-          const hash = await getHash(file, algo, progress);
-          model.hash[algo] = hash;
-          model.hash = { ...model.hash };
-        } catch (e) {
-          throw e;
-        } finally {
-          processedChunks += chunksForFile;
-          if (this.progress === progress) {
-            this.progress = null;
+    // Один вызов на файл со всеми недостающими алгоритмами; прогресс — в байтах по набору.
+    const totalBytes = jobs.reduce((acc, job) => acc + job.file!.size, 0);
+    const progress = new Progress(
+      () => this.epoch === epoch && !signal.aborted,
+      totalBytes,
+    );
+    this.progress = progress;
+    const pool = getHashPool();
+    try {
+      await Promise.all(
+        jobs.map(async ({ model, file, missing }) => {
+          let fileBytes = 0;
+          try {
+            const result = await pool.hash(
+              file!,
+              missing,
+              (bytesDone) => {
+                progress.done += bytesDone - fileBytes;
+                fileBytes = bytesDone;
+              },
+              signal,
+            );
+            for (const algo of missing) {
+              model.hash[algo] = result[algo] ?? '';
+            }
+            model.hash = { ...model.hash };
+          } catch (e) {
+            if (!isAbortError(e)) {
+              console.error(`Failed to hash ${model.fileName}`, e);
+            }
           }
-          if (!progress.isActual()) {
-            return;
-          }
-        }
+        }),
+      );
+    } finally {
+      if (this.progress === progress) {
+        this.progress = null;
       }
     }
-    
-    this.progress = null;
   }
   @tracked progress: null | Progress = null;
   effects = [
