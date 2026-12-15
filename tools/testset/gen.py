@@ -112,6 +112,9 @@ p, ip = full(os.path.join(B, 'Раздел ПД №10 ТБЭ ТСТ-01-ТБЭ.pd
 sign(ip); exp(p, ['E06_signature_missing']); exp(ip, [])
 op = os.path.join(B, 'Раздел ПД №11 ОДИ ТСТ-01-ОДИ.pdf.sig'); open(op, 'wb').write(open(ip + '.sig', 'rb').read())
 exp(op, ['E07_orphan_signature'])
+# подпись документа №10 под старым именем: файл переименовали после подписания (регистр и пробел)
+rp = os.path.join(B, 'Раздел ПД №10 ТБЭ  ТСТ-01-тбэ.pdf.sig'); open(rp, 'wb').write(open(ip + '.sig', 'rb').read())
+exp(rp, ['E07_orphan_signature', 'W07_signature_name_mismatch'])
 p = doc(os.path.join(B, 'Раздел ПД №13 ИЛО ТСТ-01-ИЛО.rar'), '-', '-', '09.12.2026 12:00:00', kind='raw', raw=b'Rar!\x1a\x07\x00' + b'\0' * 64)
 sign(p); exp(p, ['E08_extension_not_allowed', 'E10_iul_missing'])
 for sub in ('Корпус 1', 'Корпус 2'):

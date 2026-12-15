@@ -1,6 +1,6 @@
 // Индекс пакета, который правила используют вместо перебора всех файлов.
 import type { PackageEntry, Profile, RuleOptions } from './types';
-import { baseName, fragmentOf, isIul, isSignature, packageOf, stem } from './files';
+import { baseName, fragmentOf, isIul, isSignature, looseKey, packageOf, stem } from './files';
 
 export interface RuleContext {
   profile: Profile;
@@ -10,6 +10,8 @@ export interface RuleContext {
   has(path: string): boolean;
   /** Есть ли не-подпись `prefix` или `prefix.*` (цель подписи `prefix.sig`). */
   hasSignatureTarget(prefix: string): boolean;
+  /** То же, но имя файла сравнивается без учёта регистра и пробелов (папки — точно). */
+  hasLooseSignatureTarget(prefix: string): boolean;
   /** Сколько не-подписей с этим именем в том же пакете (корневой папке). */
   sameNameCount(path: string): number;
   /** Есть ли файл УЛ `<путь без расширения>.ИУЛ.*` для документа. */
@@ -21,6 +23,7 @@ export interface RuleContext {
 export function createContext(entries: PackageEntry[], options: RuleOptions = {}): RuleContext {
   const paths = new Set<string>();
   const targetPrefixes = new Set<string>();
+  const looseTargets = new Set<string>();
   const iulStems = new Set<string>();
   const names = new Map<string, number>();
   const fragments = new Set<string>();
@@ -29,9 +32,11 @@ export function createContext(entries: PackageEntry[], options: RuleOptions = {}
   for (const { path } of entries) {
     paths.add(path);
     if (isSignature(path)) continue;
+    looseTargets.add(looseKey(path));
     // `x.startsWith(prefix + '.')` для всех префиксов сразу: части пути до каждой точки.
     for (let i = path.indexOf('.'); i !== -1; i = path.indexOf('.', i + 1)) {
       targetPrefixes.add(path.slice(0, i));
+      looseTargets.add(looseKey(path.slice(0, i)));
     }
     if (isIul(path)) iulStems.add(stem(path));
     names.set(nameKey(path), (names.get(nameKey(path)) ?? 0) + 1);
@@ -44,6 +49,7 @@ export function createContext(entries: PackageEntry[], options: RuleOptions = {}
     timeZone: options.timeZone ?? 'Europe/Moscow',
     has: (path) => paths.has(path),
     hasSignatureTarget: (prefix) => paths.has(prefix) || targetPrefixes.has(prefix),
+    hasLooseSignatureTarget: (prefix) => looseTargets.has(looseKey(prefix)),
     sameNameCount: (path) => names.get(nameKey(path)) ?? 0,
     hasIulFile: (documentPath) => iulStems.has(`${stem(documentPath)}.ИУЛ`),
     hasFragment: (key, n) => fragments.has(`${key}\u0000${n}`),

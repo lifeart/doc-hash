@@ -27,7 +27,47 @@ export interface PackageEntry {
   /** Данные УЛ этого файла, если УЛ найден и разобран. */
   iul: IulData | null;
   virtual?: boolean;
+  /** Только у файла подписи, если его удалось прочитать: что записано внутри (задача 1.4). */
+  signature?: SignatureInfo;
 }
+
+/** Алгоритм по OID; `gost` — отечественный (OID в ветке 1.2.643). */
+export interface AlgorithmInfo {
+  oid: string;
+  /** Понятное имя или сам OID, если алгоритм неизвестен. */
+  name: string;
+  gost: boolean;
+}
+
+/**
+ * Подписант из открепленной подписи CMS. Это то, что записано в файле, без проверки
+ * математики подписи, цепочки сертификатов, отзыва и квалифицированности.
+ */
+export interface SignatureSigner {
+  /** ФИО (SN + G) или CN сертификата; null — сертификата подписанта нет в файле. */
+  name: string | null;
+  /** Владелец сертификата: CN, SN, G, T, O, OU, L, C. Номера (ИНН, СНИЛС, ОГРН) не выводятся. */
+  subject: string | null;
+  /** Издатель сертификата (удостоверяющий центр), CN или O. */
+  issuer: string | null;
+  /** Серийный номер сертификата, hex заглавными. */
+  serialNumber: string | null;
+  /** Срок действия сертификата, ISO 8601 UTC. */
+  certificateValidFrom: string | null;
+  certificateValidTo: string | null;
+  digestAlgorithm: AlgorithmInfo;
+  signatureAlgorithm: AlgorithmInfo;
+  /** Время подписания из подписанного атрибута signingTime (заявлено подписантом), ISO 8601 UTC. */
+  signingTime: string | null;
+  /** Формат по составу атрибутов: CMS без атрибутов CAdES, CAdES-BES, CAdES-T, CAdES-X Long Type 1. */
+  format: 'CMS' | 'CAdES-BES' | 'CAdES-T' | 'CAdES-X Long Type 1';
+}
+
+export type SignatureInfo =
+  /** detached — подпись открепленная (подписанного содержимого внутри нет). */
+  | { ok: true; detached: boolean; signers: SignatureSigner[] }
+  /** not-cms — файл не похож на подпись CMS; too-large — не читали из-за размера. */
+  | { ok: false; reason: 'not-cms' | 'too-large' };
 
 export type RuleCode =
   | 'E01_empty'
@@ -45,7 +85,9 @@ export type RuleCode =
   | 'W03_same_name_other_folder'
   // 1.2
   | 'W04_fragment_gap'
-  | 'W05_iul_not_named';
+  | 'W05_iul_not_named'
+  // задача 1.4: подписи
+  | 'W07_signature_name_mismatch';
 
 export interface Finding {
   path: string;

@@ -145,4 +145,11 @@ export const RULES: readonly Rule[] = [
     appliesTo: ['iul-unnamed'],
     test: () => true,
   },
+  // задача 1.4: подписи
+  {
+    // Подпись есть, но имя совпадает с файлом только без учёта регистра или пробелов.
+    code: 'W07_signature_name_mismatch',
+    appliesTo: ['signature'],
+    test: (e, ctx) => !ctx.hasSignatureTarget(stem(e.path)) && ctx.hasLooseSignatureTarget(stem(e.path)),
+  },
 ];

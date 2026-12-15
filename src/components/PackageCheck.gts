@@ -8,6 +8,8 @@ import { RULE_MESSAGES } from '@/rules/messages';
 import { RULES_VERSION } from '@/rules/config';
 import type { Finding, PackageEntry, Profile, Severity } from '@/rules/types';
 import { collectEntries, type CheckSource } from '@/scan/check-input';
+import { signatureOverview } from '@/rules/signature-pairs';
+import { signatureRows, type SignatureRow } from '@/utils/signature-text';
 import { currentTimeZone } from '@/utils/time-zone';
 
 type Filter = 'all' | Severity;
@@ -57,6 +59,8 @@ export class PackageCheck extends Component<{
   @tracked findings: Finding[] | null = null;
   @tracked fileCount = 0;
   @tracked isChecking = false;
+  @tracked signatureRows: SignatureRow[] = [];
+  @tracked orphanSignatures: string[] = [];
   checkedFiles: FileDTO[] | null = null;
   entries: PackageEntry[] = [];
   run = 0;
@@ -75,6 +79,13 @@ export class PackageCheck extends Component<{
   }
   get summary() {
     return `${t.package_check_files}: ${this.fileCount}. ${t.filter_errors}: ${this.errorCount}. ${t.filter_warnings}: ${this.warningCount}.`;
+  }
+  get signatureSummary() {
+    const signed = this.signatureRows.filter((row) => !row.missing).length;
+    return `${t.signatures_summary}: ${signed} / ${this.signatureRows.length}.`;
+  }
+  get hasOrphanSignatures() {
+    return this.orphanSignatures.length > 0;
   }
   get isChecked() {
     return this.findings !== null;
@@ -116,6 +127,9 @@ export class PackageCheck extends Component<{
       this.checkedFiles = files;
       this.fileCount = entries.length;
       this.findings = checkPackage(entries, { profile: this.profile, timeZone: currentTimeZone() });
+      const overview = signatureOverview(entries);
+      this.signatureRows = signatureRows(overview, currentTimeZone());
+      this.orphanSignatures = overview.orphans;
     } finally {
       if (run === this.run) this.isChecking = false;
     }
@@ -195,6 +209,51 @@ export class PackageCheck extends Component<{
         {{else}}
           <p class='mt-2 text-green-700'>{{t.package_check_no_findings}}</p>
         {{/if}}
+
+        <section class='mt-6' data-test-signatures>
+          <h3 class='font-semibold'>{{t.signatures_title}}</h3>
+          <p class='mt-1 text-sm text-gray-500' data-test-signatures-note>{{t.signatures_note}}</p>
+          <p class='mt-2 text-sm' data-test-signatures-summary>{{this.signatureSummary}}</p>
+          <table class='mt-2 w-full text-sm border-collapse'>
+            <thead>
+              <tr class='text-left text-gray-700'>
+                <th class='border-b py-1 pr-2'>{{t.signatures_column_file}}</th>
+                <th class='border-b py-1 pr-2'>{{t.signatures_column_signature}}</th>
+                <th class='border-b py-1'>{{t.signatures_column_signers}}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {{#each this.signatureRows key='path' as |row|}}
+                <tr class='align-top' data-test-signature-row>
+                  <td class='border-b py-1 pr-2 break-all'>{{row.path}}</td>
+                  {{#if row.missing}}
+                    <td class='border-b py-1 pr-2 text-red-700' colspan='2'>{{t.signatures_missing}}</td>
+                  {{else}}
+                    <td class='border-b py-1 pr-2 break-all'>
+                      {{#each row.signatures key='name' as |sig|}}
+                        <div>{{sig.name}}</div>
+                      {{/each}}
+                      {{#if row.count}}<div class='text-xs text-gray-500'>{{row.count}}</div>{{/if}}
+                    </td>
+                    <td class='border-b py-1'>
+                      {{#each row.signatures key='name' as |sig|}}
+                        <div class='whitespace-pre-line'>{{sig.text}}</div>
+                      {{/each}}
+                    </td>
+                  {{/if}}
+                </tr>
+              {{/each}}
+            </tbody>
+          </table>
+          {{#if this.hasOrphanSignatures}}
+            <p class='mt-3 font-semibold text-red-700'>{{t.signatures_orphans}}:</p>
+            <ul class='ml-4 text-sm'>
+              {{#each this.orphanSignatures as |path|}}
+                <li class='break-all' data-test-orphan-signature>{{path}}</li>
+              {{/each}}
+            </ul>
+          {{/if}}
+        </section>
       {{/if}}
     </div>
   </template>

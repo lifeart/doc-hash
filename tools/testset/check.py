@@ -53,13 +53,23 @@ by_name = {}  # одинаковые имена ищем внутри одног
 pkg = lambda f: f.split(os.sep)[0] if os.sep in f else ''
 for f in files:
     if not is_sig(f): by_name.setdefault((pkg(f), os.path.basename(f)), []).append(f)
+def loose(f):  # имя без учета регистра и пробелов, папки как есть (W07)
+    d, n = os.path.split(f); return os.path.join(d, re.sub(r'\s+', '', n.lower()))
+loose_targets = set()
+for f in files:
+    if is_sig(f): continue
+    loose_targets.add(loose(f))
+    for i, ch in enumerate(f):
+        if ch == '.': loose_targets.add(loose(f[:i]))
 
 for f in files:
     p = os.path.join(ROOT, f); name = os.path.basename(f); ext = name.rsplit('.', 1)[-1].lower() if '.' in name else ''
     size = os.path.getsize(p)
     if is_sig(f):
         base = f[:f.rfind('.')]
-        if base not in fileset and not any(x.startswith(base + '.') and not is_sig(x) for x in files): hit(f, 'E07_orphan_signature')
+        if base not in fileset and not any(x.startswith(base + '.') and not is_sig(x) for x in files):
+            hit(f, 'E07_orphan_signature')
+            if loose(base) in loose_targets: hit(f, 'W07_signature_name_mismatch')
         continue
     placeholder = size == 0 and PLACEHOLDER.search(name)
     if ext not in ALLOWED: hit(f, 'E08_extension_not_allowed')
