@@ -10,6 +10,7 @@ import type { Finding, PackageEntry, Profile, Severity } from '@/rules/types';
 import { collectEntries, type CheckSource } from '@/scan/check-input';
 import { signatureOverview } from '@/rules/signature-pairs';
 import { signatureRows, type SignatureRow } from '@/utils/signature-text';
+import { inspectPdfFile } from '@/scan/pdf-loader';
 import { currentTimeZone } from '@/utils/time-zone';
 
 type Filter = 'all' | Severity;
@@ -61,9 +62,28 @@ export class PackageCheck extends Component<{
   @tracked isChecking = false;
   @tracked signatureRows: SignatureRow[] = [];
   @tracked orphanSignatures: string[] = [];
+  /** Пути, отмеченные пользователем как сканы с бумажного оригинала: E03 для них не проверяется. */
+  @tracked scanned: string[] = [];
   checkedFiles: FileDTO[] | null = null;
   entries: PackageEntry[] = [];
   run = 0;
+
+  /** Отмеченные сканы среди проверенных файлов. */
+  get scannedInCheck() {
+    if (!this.isChecked) return [];
+    return this.scanned.filter((path) => this.entries.some((e) => e.path === path));
+  }
+  get hasScanned() {
+    return this.scannedInCheck.length > 0;
+  }
+  get scannedItems() {
+    return this.scannedInCheck.map((path) => ({ path }));
+  }
+  recheck() {
+    const scanned = new Set(this.scanned);
+    const entries = this.entries.map((e) => (scanned.has(e.path) ? { ...e, scannedOriginal: true } : e));
+    this.findings = checkPackage(entries, { profile: this.profile, timeZone: currentTimeZone() });
+  }
 
   get profiles() {
     return PROFILES.map((p, i) => ({ ...p, class: toggleClass(p.value === this.profile, i, PROFILES.length) }));
@@ -98,7 +118,7 @@ export class PackageCheck extends Component<{
   }
   /** Замечания по файлам, с учётом фильтра. */
   get groups() {
-    const byPath = new Map<string, { path: string; items: { key: string; label: string; class: string; title: string; hint: string; source: string }[] }>();
+    const byPath = new Map<string, { path: string; items: { key: string; label: string; class: string; title: string; hint: string; source: string; canMarkScanned: boolean }[] }>();
     for (const finding of this.findings ?? []) {
       if (this.filter !== 'all' && finding.severity !== this.filter) continue;
       const message = RULE_MESSAGES[finding.code];
@@ -110,6 +130,7 @@ export class PackageCheck extends Component<{
         title: message.title,
         hint: message.hint,
         source: `${t.package_check_source}: ${message.source}`,
+        canMarkScanned: finding.code === 'E03_no_text_layer',
       });
       byPath.set(finding.path, group);
     }
@@ -121,12 +142,15 @@ export class PackageCheck extends Component<{
     const files = this.args.files;
     this.isChecking = true;
     try {
-      const entries = await collectEntries(toSources(files), { timeZone: currentTimeZone() });
+      const entries = await collectEntries(toSources(files), {
+        timeZone: currentTimeZone(),
+        inspectPdf: inspectPdfFile,
+      });
       if (run !== this.run) return;
       this.entries = entries;
       this.checkedFiles = files;
       this.fileCount = entries.length;
-      this.findings = checkPackage(entries, { profile: this.profile, timeZone: currentTimeZone() });
+      this.recheck();
       const overview = signatureOverview(entries);
       this.signatureRows = signatureRows(overview, currentTimeZone());
       this.orphanSignatures = overview.orphans;
@@ -137,9 +161,15 @@ export class PackageCheck extends Component<{
   selectProfile = (profile: Profile) => {
     this.profile = profile;
     write('checkProfile', profile);
-    if (this.findings) {
-      this.findings = checkPackage(this.entries, { profile, timeZone: currentTimeZone() });
-    }
+    if (this.findings) this.recheck();
+  };
+  markScanned = (path: string) => {
+    if (!this.scanned.includes(path)) this.scanned = [...this.scanned, path];
+    this.recheck();
+  };
+  unmarkScanned = (path: string) => {
+    this.scanned = this.scanned.filter((p) => p !== path);
+    this.recheck();
   };
   selectFilter = (filter: Filter) => {
     this.filter = filter;
@@ -200,6 +230,14 @@ export class PackageCheck extends Component<{
                       {{item.title}}.
                       <span class='text-gray-700'>{{item.hint}}</span>
                       <span class='block text-xs text-gray-500'>{{item.source}}</span>
+                      {{#if item.canMarkScanned}}
+                        <button
+                          type='button'
+                          data-test-mark-scanned
+                          class='mt-1 rounded px-2 py-0.5 text-xs ring-1 ring-inset ring-gray-300 hover:bg-blue-200'
+                          {{on 'click' (fn this.markScanned group.path)}}
+                        >{{t.package_check_mark_scanned}}</button>
+                      {{/if}}
                     </li>
                   {{/each}}
                 </ul>
@@ -208,6 +246,24 @@ export class PackageCheck extends Component<{
           </ul>
         {{else}}
           <p class='mt-2 text-green-700'>{{t.package_check_no_findings}}</p>
+        {{/if}}
+        {{#if this.hasScanned}}
+          <div class='mt-3 text-sm' data-test-scanned-list>
+            <p class='text-gray-700'>{{t.package_check_scanned_list}}:</p>
+            <ul class='mt-1 ml-4 space-y-1'>
+              {{#each this.scannedItems key='path' as |item|}}
+                <li class='break-all' data-test-scanned={{item.path}}>
+                  {{item.path}}
+                  <button
+                    type='button'
+                    data-test-unmark-scanned
+                    class='ml-2 rounded px-2 py-0.5 text-xs ring-1 ring-inset ring-gray-300 hover:bg-blue-200'
+                    {{on 'click' (fn this.unmarkScanned item.path)}}
+                  >{{t.package_check_unmark_scanned}}</button>
+                </li>
+              {{/each}}
+            </ul>
+          </div>
         {{/if}}
 
         <section class='mt-6' data-test-signatures>

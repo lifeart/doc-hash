@@ -102,10 +102,16 @@ export const RULES: readonly Rule[] = [
     test: (e) => e.size > MAX_FILE_BYTES && !FRAGMENT.test(baseName(e.path)),
   },
   {
-    // УЛ обязан быть сканом, поэтому только документы.
+    // УЛ обязан быть сканом, поэтому только документы. Отметка «скан с бумажного оригинала» снимает E03.
     code: 'E03_no_text_layer',
     appliesTo: DOCUMENT,
-    test: (e) => extension(e.path) === 'pdf' && e.size > 0 && e.hasTextLayer === false,
+    test: (e) => extension(e.path) === 'pdf' && e.size > 0 && e.hasTextLayer === false && !e.scannedOriginal,
+  },
+  {
+    // 1.3. Одностраничному документу оглавление не нужно.
+    code: 'W06_no_bookmarks',
+    appliesTo: DOCUMENT,
+    test: (e) => extension(e.path) === 'pdf' && (e.pageCount ?? 0) > 1 && e.hasBookmarks === false,
   },
   {
     code: 'E10_iul_missing',

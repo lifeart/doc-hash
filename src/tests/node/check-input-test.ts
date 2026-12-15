@@ -61,7 +61,7 @@ module('Node | scan | проверка пакета', function () {
     );
   });
 
-  test('testdata/package: замечания как в expected.json (кроме E03 — текстовый слой ещё не проверяется)', async function (assert) {
+  test('testdata/package: замечания как в expected.json (кроме E03: без inspectPdf текстовый слой не проверяется, см. pdf-facts-test)', async function (assert) {
     const got = new Map<string, string[]>();
     for (const f of checkPackage(await collectEntries(testdataSources()))) {
       got.set(f.path, [...(got.get(f.path) ?? []), f.code]);
