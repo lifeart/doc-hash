@@ -40,6 +40,7 @@ npx qunit --require tsx 'spec/*-test.ts'   # спецификации, пока 
 | `src/utils/document-creator.ts` | DOCX ИУЛ через `docx` | — |
 | `src/report/` | Выгрузка результатов проверки (1.5): перечень для заключения в CSV/XLSX (`register.ts`, `csv.ts`, `xlsx.ts` на `fflate`), отчёт о готовности в PDF (`readiness*.ts`, свой писатель `pdf/` со встроенным DejaVu Sans из `fonts/`). `export.ts` грузится лениво | Шрифт урезан до латиницы и кириллицы: другие символы в PDF станут «?» |
 | `src/utils/document-patcher.ts`, `public/template_1.docx` | Не используются | — |
+| `src/people/` | Справочник подписантов и факсимиле: `types.ts`, `directory.ts` (правка, резервная копия JSON, слияние), `signers.ts` (подписанты ИУЛ, старый формат `{role,lastName}`, даты), `image.ts` + `png.ts` (обрезка, фон, уменьшение, PNG — чистые функции над RGBA), `fit.ts` (`fitSignature`: 30×10 мм при 100 %, предел 40×15 мм), `iul-geometry.ts` (графа «Подпись» в .docx, строка 14 мм), `store.ts` (IndexedDB), `decode.ts` (холст, только браузер). UI: `PeopleDirectory.gts`, `PersonEditor.gts`, `SignaturePad.gts` | Факсимиле — не УКЭП, только на устройстве |
 | `src/components/*.gts` | Формы, список ролей, печать | `FileForm` — только `<input type=file multiple>`, без папок и drag-and-drop |
 | `src/web-component.ts` | `<doc-hash>` веб-компонент | — |
 | `src/tests/` | QUnit: `node/` — чистые (node и браузер), `unit/`, `integration/` — только браузер (`tests.html`); `ci-reporter.ts` отдаёт итог в `window.__qunitResults` для `tools/test-browser.mjs` | — |

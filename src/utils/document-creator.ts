@@ -2,12 +2,25 @@ import { type User, AlgorithmType, algos, formatHash } from './constants';
 import type { HexCase } from './checksum';
 import { type DocumentDTO, type FileDTO } from './file-manager';
 import { t } from './t';
+import type { Person } from '@/people/types';
+import { resolveSigners, type ResolvedSigner } from '@/people/signers';
+import {
+  IUL_COLUMN_WIDTHS,
+  IUL_TABLE_WIDTH,
+  SIGNATURE_CELL_MARGIN_TWIPS,
+  SIGNATURE_ROW_HEIGHT_TWIPS,
+  signatureSizeInSheet,
+} from '@/people/iul-geometry';
 
 export type AssuranceSheetData = {
   hashFunction: AlgorithmType[];
   /** Регистр CRC32: в ИУЛ — заглавные (по умолчанию), в заключении — строчные. */
   crc32Case?: HexCase;
   users: User[];
+  /** Справочник подписантов: имена и факсимиле для `users` с `personId`. */
+  people?: Person[];
+  /** Сегодняшняя дата «ДД.ММ.ГГГГ» для подписантов с датой «сегодня». */
+  today?: string;
   doc: DocumentDTO;
   files: FileDTO[];
 };
@@ -32,6 +45,8 @@ export async function createAssuranceSheet(
     TextRun,
     // patchDocument,
     VerticalAlign,
+    ImageRun,
+    HeightRule,
   } = await import('docx');
 
   /**
@@ -208,20 +223,24 @@ export async function createAssuranceSheet(
         rows.push(row);
       });
     });
-    const columnWidth = 910; // 963
-    const gridSize = 10;
-    const columnWidths = [
-      columnWidth + 200,
-      columnWidth,
-      columnWidth,
-      columnWidth,
-      columnWidth - 200,
-      columnWidth,
-      columnWidth,
-      columnWidth - 100,
-      columnWidth,
-      columnWidth + 100,
-    ];
+    // Сетка колонок — в iul-geometry.ts: по ней же считается размер графы «Подпись».
+    const signers = resolveSigners(data.users, data.people ?? [], data.today ?? '');
+    const hasFacsimile = signers.some((signer) => signer.facsimile !== null);
+    const signatureCell = (signer: ResolvedSigner): CellSpec => {
+      const cell: CellSpec = { label: '', size: 20, colSpan: 2 };
+      if (!hasFacsimile) return cell;
+      cell.margins = {
+        left: SIGNATURE_CELL_MARGIN_TWIPS,
+        right: SIGNATURE_CELL_MARGIN_TWIPS,
+        top: 0,
+        bottom: 0,
+      };
+      const size = signatureSizeInSheet(signer);
+      if (signer.facsimile && size.width > 0 && size.height > 0) {
+        cell.image = { data: signer.facsimile.png, width: size.width, height: size.height };
+      }
+      return cell;
+    };
     const table = new Table({
       rows: [
         createRow([
@@ -235,13 +254,17 @@ export async function createAssuranceSheet(
           { label: t.signature, size: 20, colSpan: 2 },
           { label: t.signing_date, size: 30, colSpan: 3 },
         ]),
-        ...data.users.map((user) =>
-          createRow([
-            { label: user.role, size: 30, colSpan: 3 },
-            { label: user.lastName, size: 20, colSpan: 2 },
-            { label: '', size: 20, colSpan: 2 },
-            { label: '', size: 30, colSpan: 3 },
-          ]),
+        ...signers.map((signer) =>
+          createRow(
+            [
+              { label: signer.role, size: 30, colSpan: 3 },
+              { label: signer.name, size: 20, colSpan: 2 },
+              signatureCell(signer),
+              { label: signer.date, size: 30, colSpan: 3 },
+            ],
+            // Если в ИУЛ есть факсимиле, строки подписантов одной высоты, чтобы не «прыгали».
+            hasFacsimile ? SIGNATURE_ROW_HEIGHT_TWIPS : undefined,
+          ),
         ),
         createSpacingRow(),
         createRow([
@@ -261,10 +284,10 @@ export async function createAssuranceSheet(
         ]),
       ],
       width: {
-        size: columnWidth * gridSize,
+        size: IUL_TABLE_WIDTH,
         type: WidthType.DXA,
       },
-      columnWidths: columnWidths,
+      columnWidths: [...IUL_COLUMN_WIDTHS],
       borders: {
         top: { size: 1, style: BorderStyle.SINGLE, color: '000000' },
         bottom: { size: 1, style: BorderStyle.SINGLE, color: '000000' },
@@ -309,17 +332,22 @@ export async function createAssuranceSheet(
     });
   }
 
-  function createRow(
-    cells: Array<{
-      label: string;
-      colSpan?: number;
-      rowSpan?: number;
-      size: number;
-      bold?: boolean;
-      alignment?: keyof typeof AlignmentType;
-    }>,
-  ) {
+  type CellSpec = {
+    label: string;
+    colSpan?: number;
+    rowSpan?: number;
+    size: number;
+    bold?: boolean;
+    alignment?: keyof typeof AlignmentType;
+    /** Поля ячейки, twips (только у графы «Подпись», когда есть факсимиле). */
+    margins?: { left: number; right: number; top: number; bottom: number };
+    /** Картинка вместо текста: PNG и размер в px при 96 dpi. */
+    image?: { data: Uint8Array; width: number; height: number };
+  };
+
+  function createRow(cells: CellSpec[], minHeight?: number) {
     return new TableRow({
+      ...(minHeight ? { height: { value: minHeight, rule: HeightRule.ATLEAST } } : {}),
       children: cells.map((cell) => {
         return new TableCell({
           width: {
@@ -327,20 +355,34 @@ export async function createAssuranceSheet(
             type: WidthType.PERCENTAGE,
           },
           children: [
-            new Paragraph({
-              alignment: AlignmentType.CENTER,
-              children: [
-                new TextRun({
-                  text: cell.label,
-                  bold: cell.bold === true,
-                  size: 12 * 2,
+            cell.image
+              ? new Paragraph({
+                  alignment: AlignmentType.CENTER,
+                  spacing: { before: 0, after: 0 },
+                  children: [
+                    new ImageRun({
+                      type: 'png',
+                      data: cell.image.data,
+                      transformation: { width: cell.image.width, height: cell.image.height },
+                      altText: { name: t.signature, description: t.facsimile_alt, title: t.signature },
+                    }),
+                  ],
+                })
+              : new Paragraph({
+                  alignment: AlignmentType.CENTER,
+                  children: [
+                    new TextRun({
+                      text: cell.label,
+                      bold: cell.bold === true,
+                      size: 12 * 2,
+                    }),
+                  ],
                 }),
-              ],
-            }),
           ],
           columnSpan: cell.colSpan,
           rowSpan: cell.rowSpan,
           verticalAlign: VerticalAlign.CENTER,
+          ...(cell.margins ? { margins: cell.margins } : {}),
         });
       }),
     });

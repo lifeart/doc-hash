@@ -7,6 +7,12 @@ import { DocumentForm } from './components/DocumentForm';
 import { Print } from '@/components/Print';
 import { Panel } from '@/components/Panel';
 import { PackageCheck } from '@/components/PackageCheck';
+import { PeopleDirectory } from '@/components/PeopleDirectory';
+import type { Person } from '@/people/types';
+import { loadPeople, savePeople } from '@/people/store';
+import { createPerson } from '@/people/directory';
+import { formatToday, parseUsers, splitFullName } from '@/people/signers';
+import { isStorageAvailable } from '@/utils/storage';
 import {
   AlgorithmType,
   parseAlgoSelection,
@@ -55,13 +61,56 @@ export default class App extends Component {
   @tracked doc = new DocumentDTO();
   @tracked selectedAlgo: AlgorithmType[] = readSelectedAlgos();
   @tracked crc32Case: HexCase = parseHexCase(read('crc32Case', 'upper'));
+  // Старые записи { role, lastName } читаются как есть; битые отбрасываются.
   @tracked
-  users: User[] = JSON.parse(
+  users: User[] = parseUsers(
     read(
       'users',
       JSON.stringify([{ lastName: 'Иванов Иван Иванович', role: 'Эксперт' }]),
     ),
-  ) as User[];
+  );
+  /** Справочник подписантов (IndexedDB, только это устройство). */
+  @tracked people: Person[] = [];
+  @tracked peopleWarning = '';
+  // Пока справочник не прочитан, не пишем его: иначе пустой список затрёт сохранённый.
+  peopleLoaded = false;
+  peopleLoad = this.loadPeople();
+  async loadPeople() {
+    if (!isStorageAvailable()) {
+      this.peopleWarning = t.people_storage_unavailable;
+      this.peopleLoaded = true;
+      return;
+    }
+    try {
+      const stored = await loadPeople();
+      // Правки, сделанные до окончания чтения, не теряем.
+      const early = this.people.filter((p) => !stored.some((s) => s.id === p.id));
+      this.people = [...stored, ...early];
+      this.peopleLoaded = true;
+      if (early.length) this.onPeopleChange(this.people);
+    } catch (e) {
+      console.error('doc-hash: справочник не прочитан', e);
+      this.peopleWarning = t.people_storage_unavailable;
+    } finally {
+      this.peopleLoaded = true;
+    }
+  }
+  onPeopleChange = (people: Person[]) => {
+    this.people = people;
+    if (!this.peopleLoaded || !isStorageAvailable()) return;
+    savePeople(people).then(
+      () => {
+        this.peopleWarning = '';
+      },
+      (e) => {
+        console.error('doc-hash: справочник не сохранён', e);
+        this.peopleWarning = t.people_save_failed;
+      },
+    );
+  };
+  get today() {
+    return formatToday(new Date(), currentTimeZone());
+  }
   // Готовый DOCX держим в памяти как Blob и отдаём по blob:-ссылке.
   documentUrl = new ObjectUrlHolder();
   @tracked
@@ -100,6 +149,18 @@ export default class App extends Component {
   onAddUser = (user: User) => {
     this.users = [...this.users, user];
     write('users', this.users);
+  };
+  onUpdateUser = (user: User, patch: Partial<User>) => {
+    this.users = this.users.map((u) => (u === user ? { ...u, ...patch } : u));
+    write('users', this.users);
+  };
+  /** Старая запись «роль + фамилия» → человек в справочнике, запись ссылается на него. */
+  onSaveUserToDirectory = (user: User) => {
+    const { lastName, initials } = splitFullName(user.lastName);
+    if (!lastName) return;
+    const person = createPerson({ lastName, initials, defaultRole: user.role });
+    this.onPeopleChange([...this.people, person]);
+    this.onUpdateUser(user, { personId: person.id, lastName: user.lastName.trim(), dateMode: user.dateMode ?? 'empty' });
   };
   onFileSelect = (files: PickedFile[]) => {
     this.models = addPickedFiles(files);
@@ -144,6 +205,8 @@ export default class App extends Component {
         files: this.models,
         doc: this.doc,
         users: this.users,
+        people: this.people,
+        today: this.today,
       }) as any,
       win.document.body,
     );
@@ -163,6 +226,8 @@ export default class App extends Component {
       hashFunction: this.selectedAlgo,
       crc32Case: this.crc32Case,
       users: this.users,
+      people: this.people,
+      today: this.today,
       files: this.models,
       doc: this.doc,
     }).then((blob) => {
@@ -284,6 +349,9 @@ export default class App extends Component {
       const { isFormInvalid } = this;
       // Смена регистра CRC32 меняет только текст листа — пересобрать DOCX.
       void this.crc32Case;
+      // Подписанты (даты, факсимиле) и справочник тоже меняют лист.
+      void this.users;
+      void this.people;
       Promise.resolve().then(() => {
         this.setDocument(null);
         if (!isFormInvalid) {
@@ -372,9 +440,22 @@ export default class App extends Component {
           <Panel @title={{t.project_roles}} class='mt-4'>
             <RoleForm
               @users={{this.users}}
+              @people={{this.people}}
               @onRemove={{this.onRemoveUser}}
               @onAdd={{this.onAddUser}}
+              @onUpdate={{this.onUpdateUser}}
+              @onSaveToDirectory={{this.onSaveUserToDirectory}}
             />
+          </Panel>
+
+          <Panel @title={{t.people_title}} class='mt-4' @isInnitiallyExpanded={{false}}>
+            {{#if this.peopleWarning}}
+              <p
+                role='alert'
+                class='mx-4 mb-2 rounded bg-yellow-50 px-3 py-2 text-sm text-yellow-900'
+              >{{this.peopleWarning}}</p>
+            {{/if}}
+            <PeopleDirectory @people={{this.people}} @onChange={{this.onPeopleChange}} />
           </Panel>
 
           <Panel @title={{t.preview}} class='mt-4 pb-6'>
@@ -382,6 +463,8 @@ export default class App extends Component {
               <Print
                 @files={{this.models}}
                 @users={{this.users}}
+                @people={{this.people}}
+                @today={{this.today}}
                 @doc={{this.doc}}
                 @selectedAlgo={{this.selectedAlgo}}
                 @crc32Case={{this.crc32Case}}

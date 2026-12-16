@@ -1,6 +1,7 @@
 import { t } from '@/utils/t';
 import type { Progress } from './progress';
 import { formatCrc32, type HexCase } from './checksum';
+import type { SigningDateMode } from '@/people/types';
 
 export enum AlgorithmType {
   MD5 = 'md5',
@@ -9,7 +10,22 @@ export enum AlgorithmType {
   CRC32 = 'crc32',
 }
 
-export type User = { role: string; lastName: string };
+/**
+ * Подписант в ИУЛ. Старые записи — только `role` и `lastName` (localStorage `users`),
+ * новые могут ссылаться на человека из справочника (`personId`).
+ */
+export type User = {
+  role: string;
+  /** ФИО в графе «Фамилия»; для человека из справочника — снимок на момент добавления. */
+  lastName: string;
+  personId?: string;
+  /** Дата подписания: пусто (по умолчанию), сегодня или `date`. */
+  dateMode?: SigningDateMode;
+  /** Дата для `dateMode: 'manual'`, ГГГГ-ММ-ДД (как в input type=date). */
+  date?: string;
+  /** Вставлять факсимиле, если оно есть у человека; по умолчанию да. */
+  facsimile?: boolean;
+};
 
 export type DocumentField =
   | 'lastChangeNumber'
