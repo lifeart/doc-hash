@@ -12,7 +12,9 @@ export async function patchFile(data: AssuranceSheetData) {
   } = await import('docx');
   fetch('./template_1.docx').then(async (response) => {
     const fileData = await response.blob();
-    patchDocument(fileData, {
+    patchDocument({
+      outputType: 'blob',
+      data: fileData,
       patches: {
         hash_function_key: {
           type: PatchType.PARAGRAPH,
@@ -104,7 +106,7 @@ export async function patchFile(data: AssuranceSheetData) {
         },
       },
     }).then(async (blob) => {
-      const DocXBlob = new Blob([blob]);
+      const DocXBlob = blob;
 
       const reader = new FileReader();
 

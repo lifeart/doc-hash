@@ -48,8 +48,8 @@ export async function buildExport(
       { name: t.report_sheet_register, headers: REGISTER_HEADERS, widths: REGISTER_WIDTHS, rows: register() },
       { name: t.report_sheet_findings, headers: FINDING_HEADERS, widths: FINDING_WIDTHS, rows: findingRows(report), wrap: true },
     ]);
-    return { blob: new Blob([bytes], { type: XLSX_MIME }), fileName: `${t.report_file_register} ${date}.xlsx` };
+    return { blob: new Blob([bytes as Uint8Array<ArrayBuffer>], { type: XLSX_MIME }), fileName: `${t.report_file_register} ${date}.xlsx` };
   }
   const bytes = readinessPdf(report, await loadFonts());
-  return { blob: new Blob([bytes], { type: 'application/pdf' }), fileName: `${t.report_file_report} ${date}.pdf` };
+  return { blob: new Blob([bytes as Uint8Array<ArrayBuffer>], { type: 'application/pdf' }), fileName: `${t.report_file_report} ${date}.pdf` };
 }

@@ -11,7 +11,7 @@ export interface PdfSpec {
 
 const latin1 = (s: string): Uint8Array => Uint8Array.from(s, (c) => c.charCodeAt(0));
 
-export function buildPdf({ pages, outline = false, padding = 0 }: PdfSpec): Uint8Array {
+export function buildPdf({ pages, outline = false, padding = 0 }: PdfSpec): Uint8Array<ArrayBuffer> {
   const chunks: Uint8Array[] = [];
   const offsets: number[] = [];
   let length = 0;
