@@ -1,0 +1,90 @@
+#!/usr/bin/env python3
+"""Эталонная проверка пакета ПД для этапа 1 doc-hash. Нужен pdftotext (poppler).
+Запуск: python3 check.py PACKAGE_DIR [--profile=crimea] [--expect=expected.json]
+Правила — из требований приказа 783/пр, ГОСТ Р 21.101-2026 и типичных замечаний экспертиз при приеме."""
+import os, re, sys, json, zlib, subprocess, datetime as dt
+args = [a for a in sys.argv[1:] if not a.startswith('--')]; opts = dict(a[2:].split('=', 1) for a in sys.argv[1:] if a.startswith('--') and '=' in a)
+ROOT = os.path.abspath(args[0]); PROFILE = opts.get('profile', 'federal')
+ALLOWED = {'pdf', 'doc', 'docx', 'odt', 'xls', 'xlsx', 'ods', 'xml', 'gge', 'ifc', 'zip', 'sig', 'p7s', 'sgn', 'sign'}
+SIG_EXT = ('.sig', '.p7s', '.sgn', '.sign')
+SKIP = {'expected.json', 'test-signer-cert.pem'}
+SECTION = re.compile(r'(раздел|подраздел)\s*ПД\s*№\s*\d', re.I)
+PLACEHOLDER = re.compile(r'(удал[её]н|аннулирован)', re.I)
+MB80 = 80 * 1024 * 1024
+
+def crc(p):
+    c = 0
+    with open(p, 'rb') as f:
+        for b in iter(lambda: f.read(1 << 20), b''): c = zlib.crc32(b, c)
+    return c & 0xFFFFFFFF
+def has_text(p):
+    r = subprocess.run(['pdftotext', '-l', '3', p, '-'], capture_output=True)
+    return len(re.sub(rb'\s', b'', r.stdout)) >= 20
+def parse_date(s):
+    s = s.strip()
+    for f in ('%d.%m.%Y %H:%M:%S', '%d.%m.%Y %H:%M', '%d.%m.%Y'):
+        try: return dt.datetime.strptime(s, f)
+        except ValueError: pass
+    raise ValueError(s)
+
+files = []
+for r, _, fs in os.walk(ROOT):
+    for f in fs:
+        rel = os.path.relpath(os.path.join(r, f), ROOT)
+        if f in SKIP or f.endswith('.ИУЛ.json'): continue
+        files.append(rel)
+fileset = set(files); found = {f: [] for f in files}
+def hit(f, rule): found[f].append(rule)
+is_sig = lambda f: f.lower().endswith(SIG_EXT)
+is_iul = lambda f: '.ИУЛ.' in os.path.basename(f) and not is_sig(f)
+def stem(f):  # имя без расширения: «Раздел ... .pdf» -> «Раздел ...»
+    return f[:f.rfind('.')] if '.' in os.path.basename(f) else f
+
+by_name = {}  # одинаковые имена ищем внутри одного пакета (папка верхнего уровня)
+pkg = lambda f: f.split(os.sep)[0] if os.sep in f else ''
+for f in files:
+    if not is_sig(f): by_name.setdefault((pkg(f), os.path.basename(f)), []).append(f)
+
+for f in files:
+    p = os.path.join(ROOT, f); name = os.path.basename(f); ext = name.rsplit('.', 1)[-1].lower() if '.' in name else ''
+    size = os.path.getsize(p)
+    if is_sig(f):
+        base = f[:f.rfind('.')]
+        if base not in fileset and not any(x.startswith(base + '.') and not is_sig(x) for x in files): hit(f, 'E07_orphan_signature')
+        continue
+    placeholder = size == 0 and PLACEHOLDER.search(name)
+    if ext not in ALLOWED: hit(f, 'E08_extension_not_allowed')
+    if size == 0 and not placeholder: hit(f, 'E01_empty')
+    if not SECTION.search(name): hit(f, 'E02_no_section_in_name')
+    if PROFILE == 'crimea' and len(name) > 44: hit(f, 'W01_name_over_44')
+    if len(by_name[(pkg(f), name)]) > 1: hit(f, 'W03_same_name_other_folder')
+    if placeholder: continue
+    if not any(f + e in fileset or stem(f) + e in fileset for e in SIG_EXT): hit(f, 'E06_signature_missing')
+    if size > MB80 and 'фрагмент' not in name.lower(): hit(f, 'E09_over_80mb')
+    if ext == 'pdf' and not is_iul(f) and size and not has_text(p): hit(f, 'E03_no_text_layer')
+    if is_iul(f): continue
+    jp = os.path.join(ROOT, stem(f) + '.ИУЛ.json')
+    if not os.path.exists(jp):
+        if ext != 'json': hit(f, 'E10_iul_missing')
+        continue
+    iul = json.load(open(jp, encoding='utf-8'))
+    w = iul['checksum'].strip().replace(' ', '').upper(); real = f'{crc(p):08X}'
+    if w != real:
+        hit(f, 'W02_crc_leading_zero_dropped' if w.zfill(8) == real else 'E05_checksum_mismatch')
+    signed = max(parse_date(s['date']) for s in iul['signers']).date()
+    mtime = dt.datetime.fromtimestamp(os.path.getmtime(p), dt.timezone(dt.timedelta(hours=3))).date()
+    if mtime > signed or parse_date(iul['changed_at']).date() > signed: hit(f, 'E04_changed_after_signing')
+
+exp = json.load(open(opts['expect'], encoding='utf-8'))['expect'] if 'expect' in opts else None
+bad = 0
+for f in sorted(found):
+    got = sorted(found[f])
+    if exp is None:
+        if got: print(f'{f}: {", ".join(got)}')
+        continue
+    want = sorted(exp.get(f, []))
+    if PROFILE == 'crimea' and len(os.path.basename(f)) > 44 and not is_sig(f): want = sorted(want + ['W01_name_over_44'])
+    if f in exp or got:
+        ok = got == want; bad += not ok
+        print(('OK  ' if ok else 'FAIL'), f, got if ok else f'got={got} want={want}')
+if exp is not None: print(f'\n{len([f for f in found if f in exp])} проверено, расхождений: {bad}'); sys.exit(1 if bad else 0)
