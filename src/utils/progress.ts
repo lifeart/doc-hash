@@ -1,18 +1,18 @@
 import 'decorator-transforms/globals'; // workaround for test bundling
 import { tracked } from '@lifeart/gxt';
+/** Прогресс в любых единицах; приложение считает в байтах по всему набору файлов. */
 export class Progress {
-  constructor(isActual: () => boolean, totalChunks: number, processedChunks = 0) {
+  constructor(isActual: () => boolean, total: number, done = 0) {
     this.isActual = isActual;
-    this.totalChunks = totalChunks;
-    this.currentChunk = processedChunks;
+    this.total = total;
+    this.done = done;
   }
-  @tracked currentChunk = 1;
+  @tracked done = 0;
   isActual: () => boolean;
-  totalChunks = 0;
+  total = 0;
   get percents() {
-    const value = this.totalChunks ? (this.currentChunk / this.totalChunks) * 100 : 0;
+    const value = this.total ? (this.done / this.total) * 100 : 0;
     if (!this.isActual() || value >= 100) return '100.00';
     return value.toFixed(2);
   }
-  
 }

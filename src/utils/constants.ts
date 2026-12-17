@@ -1,24 +1,11 @@
-import type { createMD5 as createMD5Type } from 'hash-wasm';
 import { t } from '@/utils/t';
-import { Progress } from './progress';
-import { delay } from './timers';
-
-export const CHUNK_SIZE = 64 * 1024 * 1024;
+import type { Progress } from './progress';
 
 export enum AlgorithmType {
   MD5 = 'md5',
   SHA1 = 'sha1',
   CRC32 = 'crc32',
 }
-
-export const HashFunctions: Record<
-  AlgorithmType,
-  null | Awaited<ReturnType<typeof createMD5Type>>
-> = {
-  [AlgorithmType.MD5]: null,
-  [AlgorithmType.SHA1]: null,
-  [AlgorithmType.CRC32]: null,
-};
 
 export type User = { role: string; lastName: string };
 
@@ -50,58 +37,25 @@ export const roles = [
   ...defaultRoles.map((role) => ({ label: role, value: role })),
 ];
 
+/**
+ * Один алгоритм для одного файла в текущем потоке. Оставлена для совместимости:
+ * приложение считает все алгоритмы за одно чтение через hash-pool (задача 0.3).
+ */
 export async function getHash(
   file: File,
   algorithm: AlgorithmType,
   loader: Progress,
 ) {
-  const { createMD5, createSHA1, createCRC32 } = await import('hash-wasm');
-
-  const fileReader = new FileReader();
-  const chunkNumber = Math.floor(file.size / CHUNK_SIZE);
-
-  if (!HashFunctions[algorithm]) {
-    if (algorithm === AlgorithmType.MD5) {
-      HashFunctions[algorithm] = await createMD5();
-    } else if (algorithm === AlgorithmType.SHA1) {
-      HashFunctions[algorithm] = await createSHA1();
-    } else if (algorithm === AlgorithmType.CRC32) {
-      HashFunctions[algorithm] = await createCRC32();
-    }
-  }
-
-  const hasher = HashFunctions[algorithm]!;
-
-  hasher.init();
-
-  for (let i = 0; i <= chunkNumber; i++) {
-    if (!loader.isActual()) {
-      throw new Error('Hashing was cancelled');
-    }
-    await delay(10);
-    const chunk = file.slice(
-      CHUNK_SIZE * i,
-      Math.min(CHUNK_SIZE * (i + 1), file.size),
-    );
-    loader.currentChunk++;
-    await hashChunk(chunk);
-  }
-
-  function hashChunk(chunk: Blob) {
-    return new Promise((resolve, reject) => {
-      fileReader.onload = async (e) => {
-        if (!e.target?.result) {
-          return reject('No result');
-        }
-        const view = new Uint8Array(e.target.result as ArrayBuffer);
-        hasher.update(view);
-        resolve(true);
-      };
-      fileReader.onerror = reject;
-
-      fileReader.readAsArrayBuffer(chunk);
-    });
-  }
-
-  return hasher.digest();
+  const { hashBlob } = await import('./hash-core');
+  const controller = new AbortController();
+  const result = await hashBlob(
+    file,
+    [algorithm],
+    (bytesDone, bytesTotal) => {
+      if (!loader.isActual()) controller.abort();
+      if (bytesTotal) loader.done = (bytesDone / bytesTotal) * loader.total;
+    },
+    loader.isActual() ? controller.signal : AbortSignal.abort(),
+  );
+  return result[algorithm] ?? '';
 }
