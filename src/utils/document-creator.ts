@@ -1,9 +1,12 @@
-import { type User, AlgorithmType, algos } from './constants';
+import { type User, AlgorithmType, algos, formatHash } from './constants';
+import type { HexCase } from './checksum';
 import { type DocumentDTO, type FileDTO } from './file-manager';
 import { t } from './t';
 
 export type AssuranceSheetData = {
   hashFunction: AlgorithmType[];
+  /** Регистр CRC32: в ИУЛ — заглавные (по умолчанию), в заключении — строчные. */
+  crc32Case?: HexCase;
   users: User[];
   doc: DocumentDTO;
   files: FileDTO[];
@@ -86,6 +89,8 @@ export async function createAssuranceSheet(
     const isSingleHashFunction = data.hashFunction.length === 1;
     const firstHashName = data.hashFunction[0];
     const isSingleFileMode = data.files.length === 1;
+    const hashOf = (model: FileDTO, algo: AlgorithmType) =>
+      formatHash(algo, model.hash[algo], data.crc32Case);
     const rows: any[] = [
       createRow([
         { label: t.serial_number, size: 10, colSpan: 1 },
@@ -106,7 +111,7 @@ export async function createAssuranceSheet(
           colSpan: 3,
         },
         {
-          label: data.files.length === 1 ? data.files[0].hash[firstHashName] : '',
+          label: data.files.length === 1 ? hashOf(data.files[0], firstHashName) : '',
           size: 70,
           colSpan: 7,
         },
@@ -121,7 +126,7 @@ export async function createAssuranceSheet(
             colSpan: 3,
           },
           {
-            label: data.files.length === 1 ? data.files[0].hash[hash] : '',
+            label: data.files.length === 1 ? hashOf(data.files[0], hash) : '',
             size: 70,
             colSpan: 7,
           },
@@ -183,9 +188,9 @@ export async function createAssuranceSheet(
         data.hashFunction.forEach((hash) => {
           const hashName = algos.find((a) => a.value === hash)?.label ?? '';
           if (isSingleHashFunction) {
-            hashLabel.push(model.hash[hash]);
+            hashLabel.push(hashOf(model, hash));
           } else {
-            hashLabel.push(`${hashName}: ${model.hash[hash]}`);
+            hashLabel.push(`${hashName}: ${hashOf(model, hash)}`);
           }
         });
         rowContent.push({

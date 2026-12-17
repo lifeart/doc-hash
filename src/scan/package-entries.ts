@@ -2,6 +2,7 @@
 
 import type { PackageEntry } from '@/rules/types';
 import { keyForPath, normalizeRelativePath } from './paths';
+import { DEFAULT_TIME_ZONE } from '@/utils/time-zone';
 
 /** Что нужно знать о файле, чтобы получить PackageEntry без чтения содержимого. */
 export interface PackageFileSource {
@@ -22,7 +23,7 @@ const pad = (n: number, width = 2) => String(Math.abs(n)).padStart(width, '0');
  * Время в ISO 8601 со смещением пояса, с точностью до секунды:
  * `toIsoWithOffset(Date.UTC(2026, 11, 9, 9), 'Europe/Moscow') === '2026-12-09T12:00:00+03:00'`.
  */
-export function toIsoWithOffset(ms: number, timeZone = 'Europe/Moscow'): string {
+export function toIsoWithOffset(ms: number, timeZone = DEFAULT_TIME_ZONE): string {
   const seconds = Math.floor(ms / 1000) * 1000;
   const parts = new Intl.DateTimeFormat('en-US', {
     timeZone,
@@ -59,7 +60,7 @@ export function toPackageEntries(
   files: Iterable<PackageFileSource>,
   options: PackageEntryOptions = {},
 ): PackageEntry[] {
-  const timeZone = options.timeZone ?? 'Europe/Moscow';
+  const timeZone = options.timeZone ?? DEFAULT_TIME_ZONE;
   const byKey = new Map<string, PackageEntry>();
   for (const file of files) {
     const path = normalizeRelativePath(file.relativePath);
