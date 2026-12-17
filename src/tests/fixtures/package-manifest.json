@@ -655,17 +655,17 @@
   },
   {
    "path": "02-пакет с ошибками/Раздел ПД №15 ЭЭ ТСТ-01-ЭЭ.pdf",
-   "size": 24,
+   "size": 757,
    "mtime": "2026-12-09T12:00:00+03:00",
-   "crc32": "0AFF89FF",
-   "hasTextLayer": false,
+   "crc32": "01C4C7D2",
+   "hasTextLayer": true,
    "iul": {
     "designation": "ТСТ-01-ЭЭ",
     "title": "Раздел 15",
     "file_name": "Раздел ПД №15 ЭЭ ТСТ-01-ЭЭ.pdf",
     "algorithm": "CRC32",
-    "checksum": "AFF89FF",
-    "size": "24",
+    "checksum": "1C4C7D2",
+    "size": "757",
     "changed_at": "09.12.2026 12:00:00",
     "signers": [
      {
@@ -695,15 +695,15 @@
    "path": "02-пакет с ошибками/Раздел ПД №15 ЭЭ ТСТ-01-ЭЭ.pdf.sig",
    "size": 1265,
    "mtime": "2026-12-15T19:34:03+03:00",
-   "crc32": "A8026A9B",
+   "crc32": "6922A9CC",
    "hasTextLayer": null,
    "iul": null
   },
   {
    "path": "02-пакет с ошибками/Раздел ПД №15 ЭЭ ТСТ-01-ЭЭ.ИУЛ.pdf",
-   "size": 15924,
+   "size": 15790,
    "mtime": "2026-12-15T19:34:04+03:00",
-   "crc32": "3555B730",
+   "crc32": "828F67C5",
    "hasTextLayer": true,
    "iul": null
   },
@@ -711,7 +711,7 @@
    "path": "02-пакет с ошибками/Раздел ПД №15 ЭЭ ТСТ-01-ЭЭ.ИУЛ.pdf.sig",
    "size": 1265,
    "mtime": "2026-12-15T19:34:04+03:00",
-   "crc32": "6D7A0660",
+   "crc32": "E9B4A1B9",
    "hasTextLayer": null,
    "iul": null
   },

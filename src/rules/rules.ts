@@ -18,11 +18,11 @@ export interface Rule {
   test(entry: PackageEntry, ctx: RuleContext): boolean;
 }
 
-const SECTION = /(раздел|подраздел)\s*ПД\s*№\s*\d/iu;
+const SECTION = /(раздел|подраздел)\s*ПД\s*(№|N)?\s*\d/iu;
 const FRAGMENT = /фрагмент/iu;
 const CRC32_ALGORITHM = /crc\s*-?\s*32/iu;
 
-// УЛ без «.ИУЛ.» в имени проверяется как УЛ (плюс W05): без E03, E10 и сверки с данными УЛ.
+// УЛ без «.ИУЛ.» в имени проверяется как УЛ (плюс W05): без E03, W08 и сверки с данными УЛ.
 const ALL: readonly FileKind[] = ['iul', 'iul-unnamed', 'placeholder', 'document'];
 const NOT_PLACEHOLDER: readonly FileKind[] = ['iul', 'iul-unnamed', 'document'];
 const DOCUMENT: readonly FileKind[] = ['document'];
@@ -114,7 +114,7 @@ export const RULES: readonly Rule[] = [
     test: (e) => extension(e.path) === 'pdf' && (e.pageCount ?? 0) > 1 && e.hasBookmarks === false,
   },
   {
-    code: 'E10_iul_missing',
+    code: 'W08_iul_missing',
     appliesTo: DOCUMENT,
     test: (e, ctx) => !e.iul && !ctx.hasIulFile(e.path),
   },

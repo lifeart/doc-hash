@@ -9,6 +9,12 @@ import {
 import type { HexCase } from '@/utils/checksum';
 import { t } from '@/utils/t';
 import { DocumentDTO, FileDTO } from '@/utils/file-manager';
+import type { Person } from '@/people/types';
+import { facsimileSrc, resolveSigners } from '@/people/signers';
+import { pxToMm } from '@/people/fit';
+import { SIGNATURE_ROW_HEIGHT_MM, signatureSizeInSheet } from '@/people/iul-geometry';
+
+const mm = (px: number) => `${pxToMm(px).toFixed(2)}mm`;
 
 function nameForAlgo(algo: AlgorithmType) {
   return algos.find((a) => a.value === algo)?.label || '';
@@ -25,8 +31,28 @@ export class Print extends Component<{
     doc: DocumentDTO;
     files: FileDTO[];
     users: User[];
+    /** Справочник подписантов: имена и факсимиле. */
+    people?: Person[];
+    /** Сегодня, «ДД.ММ.ГГГГ», для подписантов с датой «сегодня». */
+    today?: string;
   };
 }> {
+  /** Строки подписантов; факсимиле того же размера, что в .docx (fitSignature). */
+  get signers() {
+    return resolveSigners(this.args.users, this.args.people ?? [], this.args.today ?? '').map((signer) => {
+      const size = signatureSizeInSheet(signer);
+      return {
+        ...signer,
+        src: signer.facsimile && size.width > 0 ? facsimileSrc(signer.facsimile) : '',
+        // ширина как в .docx; в узкой графе печати картинка ужмётся, пропорции сохранятся
+        imgStyle: `width: ${mm(size.width)}; max-width: 100%; height: auto; vertical-align: middle;`,
+      };
+    });
+  }
+  /** Если есть факсимиле, строки подписантов одной высоты — как в .docx. */
+  get signerRowStyle() {
+    return this.signers.some((s) => s.facsimile) ? `height: ${SIGNATURE_ROW_HEIGHT_MM}mm;` : '';
+  }
   get singleFileMode() {
     return this.args.files.length === 1;
   }
@@ -174,12 +200,27 @@ export class Print extends Component<{
           </td>
         </tr>
 
-        {{#each @users as |user|}}
-          <tr>
-            <td colspan='2'>{{user.role}}</td>
-            <td colspan='2'>{{user.lastName}}</td>
-            <td colspan='1'>&nbsp;</td>
-            <td colspan='2'>&nbsp;</td>
+        {{#each this.signers as |signer|}}
+          <tr style={{this.signerRowStyle}}>
+            <td colspan='2'>{{signer.role}}</td>
+            <td colspan='2'>{{signer.name}}</td>
+            {{#if signer.src}}
+              <td colspan='1' class='text-center' style='padding: 1mm; vertical-align: middle;'>
+                <img
+                  data-test-print-facsimile
+                  src={{signer.src}}
+                  alt={{t.facsimile_alt}}
+                  style={{signer.imgStyle}}
+                />
+              </td>
+            {{else}}
+              <td colspan='1'>&nbsp;</td>
+            {{/if}}
+            {{#if signer.date}}
+              <td colspan='2' class='text-center' data-test-print-date>{{signer.date}}</td>
+            {{else}}
+              <td colspan='2'>&nbsp;</td>
+            {{/if}}
           </tr>
         {{/each}}
         <tr style='break-inside: avoid; break-after: avoid;'>

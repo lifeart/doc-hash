@@ -9,7 +9,7 @@ export const ALLOWED_EXTENSIONS = new Set([
 ]);
 export const SIGNATURE_EXTENSIONS = ['.sig', '.p7s', '.sgn', '.sign'];
 export const MAX_FILE_BYTES = 80 * 1024 * 1024;
-const SECTION = /(раздел|подраздел)\s*ПД\s*№\s*\d/iu;
+const SECTION = /(раздел|подраздел)\s*ПД\s*(№|N)?\s*\d/iu;
 const PLACEHOLDER = /(удал[её]н|аннулирован)/iu;
 
 const baseName = (p: string) => p.slice(p.lastIndexOf('/') + 1);
@@ -67,7 +67,7 @@ export function checkPackage(entries: PackageEntry[], options: RuleOptions = {})
 
     const iulPresent = [...paths].some((p) => isIul(p) && stem(p) === stem(path) + '.ИУЛ');
     if (!iulPresent && !e.iul) {
-      hit(path, 'E10_iul_missing');
+      hit(path, 'W08_iul_missing');
       continue;
     }
     const iul = e.iul;
