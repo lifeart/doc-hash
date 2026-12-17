@@ -6,49 +6,13 @@
 //   TEST_TIMEOUT_MS=300000 TEST_PORT=5180 pnpm run test:browser
 //
 // Нужен Chromium для Playwright: `pnpm exec playwright install chromium`.
-//
-// Vite запускается через CLI (а не createServer из этого процесса): шим
-// node_modules/.bin/vite выставляет NODE_PATH, без которого компилятор GXT
-// не находит @babel/preset-typescript при раскладке pnpm.
-import { spawn } from "node:child_process";
 import { chromium } from "playwright";
+import { startVite } from "./vite-server.mjs";
 
 const timeout = Number(process.env.TEST_TIMEOUT_MS ?? 120_000);
 const port = process.env.TEST_PORT ?? "5179";
 
-function startVite() {
-  const child = spawn("vite", ["--host", "127.0.0.1", "--port", port], {
-    stdio: ["ignore", "pipe", "pipe"],
-    shell: process.platform === "win32",
-  });
-  const url = new Promise((resolve, reject) => {
-    let output = "";
-    const onData = (chunk) => {
-      output += chunk.toString();
-      // убрать ANSI-цвета и найти «Local: http://127.0.0.1:5179/»
-      const plain = output.replace(/\u001b\[[0-9;]*m/g, "");
-      const match = plain.match(/Local:\s+(http:\/\/\S+)/);
-      if (match) resolve(match[1]);
-    };
-    child.stdout.on("data", onData);
-    child.stderr.on("data", (chunk) => {
-      process.stderr.write(chunk);
-    });
-    child.on("error", reject);
-    child.on("exit", (code) => {
-      reject(
-        new Error(`vite exited with code ${code} before start:\n${output}`),
-      );
-    });
-    setTimeout(
-      () => reject(new Error("vite did not start in 60 s")),
-      60_000,
-    ).unref();
-  });
-  return { child, url };
-}
-
-const server = startVite();
+const server = startVite(null, port);
 
 let browser;
 let exitCode = 1;

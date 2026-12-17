@@ -11,6 +11,7 @@
     "test": "pnpm run test:node && pnpm run test:browser",
     "test:node": "qunit --require tsx 'src/tests/node/**/*-test.ts'",
     "test:browser": "node tools/test-browser.mjs",
+    "test:e2e": "node --test 'e2e/*.test.mjs'",
     "start:electron": "electron .",
     "package:electron:windows": "npx @electron/packager --platform=win32 --asar --arch=x64 --icon=dist/favicon.ico --overwrite --out=build .",
     "package:electron:mac": "npx @electron/packager --platform=darwin --asar --arch=arm64 --icon=public/android-chrome-512x512.icns --overwrite --out=build .",
