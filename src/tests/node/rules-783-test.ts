@@ -36,6 +36,9 @@ module('Node | rules | 1.2 правила по 783/пр', function () {
     const findings = checkPackage(signedDoc('П/Том 5 ИОС.pdf'));
     assert.deepEqual(findings, [{ path: 'П/Том 5 ИОС.pdf', code: 'E02_no_section_in_name', severity: 'error' }]);
     assert.deepEqual(codes(signedDoc('П/подраздел пд № 2 ИОС1.pdf')), [], 'без учёта регистра и пробелов');
+    assert.deepEqual(codes(signedDoc('П/Раздел ПД N 3 АР.pdf')), [], '«N» вместо «№», как в 783/пр п. 4 «д»');
+    assert.deepEqual(codes(signedDoc('П/Раздел ПД 3 АР.pdf')), [], 'без знака номера');
+    assert.deepEqual(codes(signedDoc('П/Раздел ПД АР.pdf')), ['П/Раздел ПД АР.pdf: E02_no_section_in_name'], 'без номера');
   });
 
   test('W01: предел длины имени — из профиля в config', function (assert) {
@@ -122,15 +125,15 @@ module('Node | rules | 1.2 правила по 783/пр', function () {
     assert.strictEqual(fileKind('П/Раздел ПД №7 Удалён-УЛ.pdf', 0), 'placeholder');
   });
 
-  test('W05: УЛ без «.ИУЛ.» — предупреждение; проверяется как УЛ, без E03 и E10', function (assert) {
+  test('W05: УЛ без «.ИУЛ.» — предупреждение; проверяется как УЛ, без E03 и W08', function (assert) {
     const doc = 'П/Раздел ПД №1 ПЗ ТСТ-01-ПЗ.pdf';
     const ul = 'П/Раздел ПД №1 ПЗ ТСТ-01-ПЗ-УЛ.pdf';
     const entries = [
       ...signedDoc(doc, { iul: null }),
       ...signedDoc(ul, { iul: null, hasTextLayer: false }),
     ];
-    assert.deepEqual(codes(entries), [`${doc}: E10_iul_missing`, `${ul}: W05_iul_not_named`]);
-    assert.deepEqual(checkPackage(entries)[1].severity, 'warning');
+    assert.deepEqual(codes(entries), [`${doc}: W08_iul_missing`, `${ul}: W05_iul_not_named`]);
+    assert.deepEqual(checkPackage(entries).map((f) => f.severity), ['warning', 'warning'], 'W08 и W05 — предупреждения');
     assert.deepEqual(
       codes([{ ...entries[2], size: 0 }]),
       [`${ul}: E01_empty`, `${ul}: E06_signature_missing`, `${ul}: W05_iul_not_named`],

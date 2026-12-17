@@ -8,7 +8,7 @@ ROOT = os.path.abspath(args[0]); PROFILE = opts.get('profile', 'federal')
 ALLOWED = {'pdf', 'doc', 'docx', 'odt', 'xls', 'xlsx', 'ods', 'xml', 'gge', 'ifc', 'zip', 'sig', 'p7s', 'sgn', 'sign'}
 SIG_EXT = ('.sig', '.p7s', '.sgn', '.sign')
 SKIP = {'expected.json', 'test-signer-cert.pem'}
-SECTION = re.compile(r'(раздел|подраздел)\s*ПД\s*№\s*\d', re.I)
+SECTION = re.compile(r'(раздел|подраздел)\s*ПД\s*(№|N)?\s*\d', re.I)
 PLACEHOLDER = re.compile(r'(удал[её]н|аннулирован)', re.I)
 MB80 = 80 * 1024 * 1024
 FRAGMENT = re.compile(r'фрагмент\s*№?\s*(\d+)', re.I)
@@ -36,10 +36,13 @@ def parse_date(s):
         except ValueError: pass
     raise ValueError(s)
 
-files = []
+files = []; listed = {}  # (папка, имя файла) -> данные из общего УЛ со списком «files»
 for r, _, fs in os.walk(ROOT):
     for f in fs:
         rel = os.path.relpath(os.path.join(r, f), ROOT)
+        if f.endswith('.ИУЛ.json'):
+            d = json.load(open(os.path.join(r, f), encoding='utf-8'))
+            for item in d.get('files', []): listed[(os.path.dirname(rel), item['file_name'])] = {**d, **item}
         if f in SKIP or f.endswith('.ИУЛ.json'): continue
         files.append(rel)
 fileset = set(files); found = {f: [] for f in files}
@@ -96,10 +99,11 @@ for f in files:
     fr = fragment(f)
     if fr and fr[1] > 1 and (fr[0], fr[1] - 1) not in fragments: hit(f, 'W04_fragment_gap')
     jp = os.path.join(ROOT, stem(f) + '.ИУЛ.json')
-    if not os.path.exists(jp):
-        if ext != 'json': hit(f, 'E10_iul_missing')
+    iul = json.load(open(jp, encoding='utf-8')) if os.path.exists(jp) else None
+    if not iul or 'files' in iul: iul = listed.get((os.path.dirname(f), name))
+    if not iul:
+        if ext != 'json': hit(f, 'W08_iul_missing')
         continue
-    iul = json.load(open(jp, encoding='utf-8'))
     w = iul['checksum'].strip().replace(' ', '').upper(); real = f'{crc(p):08X}'
     if w != real:
         hit(f, 'W02_crc_leading_zero_dropped' if w.zfill(8) == real else 'E05_checksum_mismatch')

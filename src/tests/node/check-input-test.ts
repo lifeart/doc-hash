@@ -5,7 +5,7 @@ import expected from '@/tests/fixtures/expected.json';
 import type { PackageEntry } from '@/rules/types';
 import { checkPackage } from '@/rules/engine';
 import { collectEntries, type CheckSource } from '@/scan/check-input';
-import { attachIulData, parseIulData, readIulSidecars } from '@/scan/iul-sidecar';
+import { attachIulData, parseIulData, parseMultiFileIul, readIulSidecars } from '@/scan/iul-sidecar';
 
 const entries = manifest.entries as PackageEntry[];
 const expect = expected.expect as Record<string, string[]>;
@@ -41,6 +41,22 @@ module('Node | scan | проверка пакета', function () {
     assert.strictEqual(parseIulData({ name: 'package.json' }), null);
     assert.strictEqual(parseIulData([]), null);
     assert.strictEqual(parseIulData({ ...withIul.iul, signers: [{ role: 'ГИП' }] }), null);
+  });
+
+  test('один УЛ на несколько файлов: данные попадают в документы той же папки по имени', async function (assert) {
+    const { designation, title, algorithm, signers } = entries.find((e) => e.iul)!.iul!;
+    const common = { designation, title, algorithm, signers };
+    const files = [{ file_name: 'Ф1.pdf', checksum: '0A0B0C0D' }, { file_name: 'Ф2.pdf', checksum: '01020304', size: '5' }];
+    assert.strictEqual(parseMultiFileIul({ ...common, files: [] }), null, 'пустой список');
+    assert.strictEqual(parseMultiFileIul({ ...common, files: [{ file_name: 'Ф1.pdf' }] }), null, 'нет суммы');
+    const sidecars = await readIulSidecars([{ relativePath: 'П/Р5.ИУЛ.json', file: blob(JSON.stringify({ ...common, files })) }]);
+    const doc = (path: string): PackageEntry => ({ path, size: 1, mtime: '', crc32: null, hasTextLayer: null, iul: null });
+    const got = attachIulData([doc('П/Ф1.pdf'), doc('П/Ф2.pdf'), doc('П/Ф3.pdf'), doc('Q/Ф1.pdf'), doc('П/Р5.ИУЛ.json')], sidecars);
+    assert.deepEqual(
+      got.map((e) => [e.path, e.iul?.checksum ?? null, e.iul?.size ?? null]),
+      [['П/Ф1.pdf', '0A0B0C0D', null], ['П/Ф2.pdf', '01020304', '5'], ['П/Ф3.pdf', null, null], ['Q/Ф1.pdf', null, null]],
+    );
+    assert.deepEqual(got[0].iul!.signers, signers);
   });
 
   test('нечитаемый .ИУЛ.json остаётся обычным файлом пакета', async function (assert) {

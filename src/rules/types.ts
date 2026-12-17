@@ -85,7 +85,6 @@ export type RuleCode =
   | 'E07_orphan_signature'
   | 'E08_extension_not_allowed'
   | 'E09_over_80mb'
-  | 'E10_iul_missing'
   | 'W01_name_over_44'
   | 'W02_crc_leading_zero_dropped'
   | 'W03_same_name_other_folder'
@@ -95,7 +94,9 @@ export type RuleCode =
   // задача 1.4: подписи
   | 'W07_signature_name_mismatch'
   // 1.3: PDF
-  | 'W06_no_bookmarks';
+  | 'W06_no_bookmarks'
+  // было E10
+  | 'W08_iul_missing';
 
 export interface Finding {
   path: string;
