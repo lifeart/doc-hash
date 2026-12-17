@@ -44,7 +44,8 @@ npx qunit --require tsx 'spec/*-test.ts'   # спецификации, пока 
 | `src/tests/` | QUnit: `node/` — чистые (node и браузер), `unit/`, `integration/` — только браузер (`tests.html`); `ci-reporter.ts` отдаёт итог в `window.__qunitResults` для `tools/test-browser.mjs` | — |
 | `vite.config.mts` | Сборка, `tests.html` входит в `build.rollupOptions.input` | — |
 | `.github/workflows/` | `test.yml` — tsc, сборка, test:node, test:browser на каждый PR; `static.yml` — деплой на GitHub Pages только после `test.yml` | — |
-| `index.html` | Есть `site.webmanifest` | Нет service worker — без сети не открывается |
+| `index.html`, `public/site.webmanifest` | Манифест; CSP вставляется только в продакшен-сборку (`vite.config.mts`, плагин `doc-hash:csp`) | — |
+| `src/pwa/`, `src/components/UpdatePrompt.gts` | Service worker (`vite-plugin-pwa`, precache всех файлов приложения), регистрация только в продакшене по http(s), подсказка «доступна новая версия» (0.6) | Новый ассет вне `globPatterns` в `vite.config.mts` не попадёт в офлайн-кэш |
 
 Целевая структура (новые модули — контракты в `docs/agents/reference/` и в задачах):
 ```
