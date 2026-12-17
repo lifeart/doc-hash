@@ -39,33 +39,11 @@ export async function createAssuranceSheet(
     BorderStyle,
     AlignmentType,
     HeadingLevel,
-    // TextRun,
-    // ShadingType,
-    // PatchType,
     TextRun,
-    // patchDocument,
     VerticalAlign,
     ImageRun,
     HeightRule,
   } = await import('docx');
-
-  /**
-    const tableColumnsWidth = [   / %%%
-        100,
-        // 1 row
-        [30, 70],
-        // 2 row
-        [12, 18, 48, 22], 
-        // 3 row
-        [12, 18, 48, 22],
-        // 4 row
-        [30, 70],
-        // 5 row,
-        [30, 23, 23, 24],
-        //  6 row
-        [53   ,23,12, 12],
-      ]
-   */
 
   const document = new Document({
     styles: {
@@ -73,11 +51,10 @@ export async function createAssuranceSheet(
         document: {
           run: {
             font: 'Times New Roman',
-            size: '12pt', // pc
+            size: '12pt',
           },
         },
       },
-      // Define other styles as needed
     },
     sections: [
       {
@@ -148,7 +125,6 @@ export async function createAssuranceSheet(
         ]))
       });
     }
-    // [30, 23, 23, 24],
     const fileHeadingRow = [
       {
         label: t.file_name,
@@ -223,7 +199,6 @@ export async function createAssuranceSheet(
         rows.push(row);
       });
     });
-    // Сетка колонок — в iul-geometry.ts: по ней же считается размер графы «Подпись».
     const signers = resolveSigners(data.users, data.people ?? [], data.today ?? '');
     const hasFacsimile = signers.some((signer) => signer.facsimile !== null);
     const signatureCell = (signer: ResolvedSigner): CellSpec => {
@@ -311,16 +286,8 @@ export async function createAssuranceSheet(
       children: [
         ...spans.map((size) => {
           return new TableCell({
-            // borders: {
-            //   left: { size: 0, style: BorderStyle.SINGLE },
-            //   right: { size: 0, style: BorderStyle.SINGLE },
-            // },
             children: [new Paragraph('')],
             columnSpan: size,
-            // shading: {
-            //   type: ShadingType.SOLID,
-            //   color: 'CCCCCC',
-            // },
             verticalAlign: VerticalAlign.CENTER,
             width: {
               size: size * 10,
@@ -388,15 +355,6 @@ export async function createAssuranceSheet(
     });
   }
 
-  // Отдаём Blob: ссылку на него делает вызывающий через URL.createObjectURL.
-  // data URL не нужен — он в ~1,33 раза больше и раньше уходил в localStorage.
   return Packer.toBlob(document);
 }
 
-// Example usage:
-//   const creator = new DocumentCreator();
-//   const doc = creator.create({
-
-//   });
-
-// The 'doc' object now contains a Document instance that can be written to a DOCX file.

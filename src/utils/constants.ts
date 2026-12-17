@@ -123,10 +123,7 @@ export const roles = [
   ...defaultRoles.map((role) => ({ label: role, value: role })),
 ];
 
-/**
- * Один алгоритм для одного файла в текущем потоке. Оставлена для совместимости:
- * приложение считает все алгоритмы за одно чтение через hash-pool (задача 0.3).
- */
+/** Один алгоритм для одного файла. Приложение считает все алгоритмы сразу через hash-pool. */
 export async function getHash(
   file: File,
   algorithm: AlgorithmType,

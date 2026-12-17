@@ -1,5 +1,4 @@
-// Минимальный XLSX (Office Open XML) без сторонних табличных библиотек (задача 1.5): XML листов
-// пишем сами, в zip упаковывает fflate. Строки — inline-строки (без таблицы sharedStrings),
+// Минимальный XLSX (Office Open XML): XML листов пишем сами, в zip упаковывает fflate. Строки — inline-строки (без таблицы sharedStrings),
 // поэтому текст вроде «00a1b2c3» или «=…» остаётся текстом, а не числом или формулой.
 import { strToU8, zipSync } from 'fflate';
 
@@ -73,9 +72,10 @@ function cell(ref: string, value: XlsxCell, style: number): string {
   return `<c r="${ref}"${s} t="inlineStr"><is><t${space}>${text}</t></is></c>`;
 }
 
+const filterRef = (sheet: XlsxSheet) =>
+  `A1:${columnName(Math.max(sheet.headers.length, 1) - 1)}${sheet.rows.length + 1}`;
+
 function sheetXml(sheet: XlsxSheet): string {
-  const width = sheet.headers.length;
-  const lastRow = sheet.rows.length + 1;
   const row = (r: number, cells: readonly XlsxCell[], style: number) =>
     `<row r="${r}">` + cells.map((value, i) => cell(`${columnName(i)}${r}`, value, style)).join('') + '</row>';
   const cols = sheet.widths?.length
@@ -86,7 +86,7 @@ function sheetXml(sheet: XlsxSheet): string {
   return (
     XML_HEAD +
     `<worksheet xmlns="${NS_MAIN}" xmlns:r="${NS_REL}">` +
-    `<dimension ref="A1:${columnName(Math.max(width, 1) - 1)}${lastRow}"/>` +
+    `<dimension ref="${filterRef(sheet)}"/>` +
     '<sheetViews><sheetView workbookViewId="0">' +
     '<pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/>' +
     '</sheetView></sheetViews>' +
@@ -100,9 +100,6 @@ function sheetXml(sheet: XlsxSheet): string {
     '</worksheet>'
   );
 }
-
-const filterRef = (sheet: XlsxSheet) =>
-  `A1:${columnName(Math.max(sheet.headers.length, 1) - 1)}${sheet.rows.length + 1}`;
 
 /** Книга XLSX из листов; байты файла. */
 export function buildXlsx(sheets: readonly XlsxSheet[]): Uint8Array {

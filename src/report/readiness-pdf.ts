@@ -1,5 +1,4 @@
-// Отчёт о готовности пакета в PDF (задача 1.5): вёрстка модели ReadinessReport на страницы A4.
-// Шрифты передаются байтами (в приложении — DejaVu Sans из src/report/fonts, в тестах — с диска).
+// Отчёт о готовности пакета в PDF: вёрстка модели ReadinessReport на страницы A4.
 import { t } from '@/utils/t';
 import { A4, PdfWriter, type Rgb } from './pdf/writer';
 import { parseTtf } from './pdf/ttf';
