@@ -1,4 +1,4 @@
-// Сообщения между основным потоком и hash.worker.ts (задача 0.3).
+// Сообщения между основным потоком и hash.worker.ts.
 import type { HashAlgorithm, HashResult } from '@/utils/hash-core';
 
 export type HashRequest = {

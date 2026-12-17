@@ -1,4 +1,4 @@
-// Web Worker: обёртка над hash-core (задача 0.3). Один файл за раз;
+// Web Worker: обёртка над hash-core. Один файл за раз;
 // отмена — terminate() со стороны пула.
 import { hashBlob } from '@/utils/hash-core';
 import type { HashRequest, HashResponse } from './hash-protocol';

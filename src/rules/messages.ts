@@ -9,7 +9,6 @@ import { t } from '../utils/t';
 const allowedList = (signatures: boolean) =>
   [...ALLOWED_EXTENSIONS].filter((x) => SIGNATURE_EXTENSIONS.includes(`.${x}`) === signatures).join(', ');
 
-/** Предел длины имени для экспертизы Крыма (W01) — из config.ts. */
 const CRIMEA_NAME_LIMIT = MAX_NAME_LENGTH.crimea;
 
 export interface RuleMessage {
@@ -111,7 +110,6 @@ export const RULE_MESSAGES: Record<RuleCode, RuleMessage> = {
     source: 'Практика загрузки пакета',
     since: null,
   },
-  // 1.2
   W04_fragment_gap: {
     title: 'Пропущен номер фрагмента',
     hint: 'Проверьте, все ли части документа в пакете, и пронумеруйте фрагменты подряд с 1: «Фрагмент 1», «Фрагмент 2», …',
@@ -126,7 +124,6 @@ export const RULE_MESSAGES: Record<RuleCode, RuleMessage> = {
     source: 'Рекомендация: «ИУЛ не распознан без „ИУЛ“ в имени» — типичный технический отказ (Госэкспертиза Челябинской области)',
     since: null,
   },
-  // задача 1.4: подписи
   W07_signature_name_mismatch: {
     title: 'Имя подписи отличается от имени файла только регистром или пробелами',
     hint:
@@ -135,7 +132,6 @@ export const RULE_MESSAGES: Record<RuleCode, RuleMessage> = {
     source: 'Пары «файл — подпись» в ЕЦПЭ: подпись связывают с файлом по имени (приказ Минстроя № 341/пр, п. 12)',
     since: null,
   },
-  // 1.3: PDF
   W06_no_bookmarks: {
     title: 'В PDF нет закладок',
     hint: 'Сохраните PDF с закладками по оглавлению (в Word: «Создать закладки с помощью заголовков»).',

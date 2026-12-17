@@ -1,4 +1,4 @@
-// Пути файлов пакета (задача 0.5). Чистая логика, без DOM: тестируется в node.
+// Пути файлов пакета. Чистая логика, без DOM: тестируется в node.
 
 /**
  * Приводит относительный путь к виду пакета: разделитель '/', без ведущего '/' и './',
@@ -12,12 +12,6 @@ export function normalizeRelativePath(path: string): string {
     .split('/')
     .filter((part) => part !== '' && part !== '.')
     .join('/');
-}
-
-/** Последняя часть пути — имя файла. */
-export function baseName(path: string): string {
-  const i = path.lastIndexOf('/');
-  return i === -1 ? path : path.slice(i + 1);
 }
 
 /** Соединяет папку и имя: `joinPath('', 'a.pdf') === 'a.pdf'`. */

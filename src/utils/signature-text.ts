@@ -1,4 +1,4 @@
-// Строки таблицы «Подписи» на экране проверки пакета (задача 1.4). Чистая логика без DOM.
+// Строки таблицы «Подписи» на экране проверки пакета. Чистая логика без DOM.
 import type { SignatureInfo, SignatureSigner } from '@/rules/types';
 import type { SignatureOverview } from '@/rules/signature-pairs';
 import { baseName } from '@/rules/files';
@@ -18,7 +18,7 @@ const date = (iso: string, timeZone: string) => formatFileDate(Date.parse(iso), 
 const day = (iso: string, timeZone: string) => date(iso, timeZone).slice(0, 10);
 
 /** «Петров Пётр Петрович · ГОСТ Р 34.11-2012 (256 бит) · CAdES-BES · …». */
-export function describeSigner(signer: SignatureSigner, timeZone: string): string {
+function describeSigner(signer: SignatureSigner, timeZone: string): string {
   const parts = [signer.name ?? t.signature_signer_unknown, signer.digestAlgorithm.name, signer.format];
   if (signer.signingTime) parts.push(`${t.signature_signed_at}: ${date(signer.signingTime, timeZone)}`);
   if (signer.certificateValidFrom && signer.certificateValidTo) {

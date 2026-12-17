@@ -108,7 +108,7 @@ export const RULES: readonly Rule[] = [
     test: (e) => extension(e.path) === 'pdf' && e.size > 0 && e.hasTextLayer === false && !e.scannedOriginal,
   },
   {
-    // 1.3. Одностраничному документу оглавление не нужно.
+    // Одностраничному документу оглавление не нужно.
     code: 'W06_no_bookmarks',
     appliesTo: DOCUMENT,
     test: (e) => extension(e.path) === 'pdf' && (e.pageCount ?? 0) > 1 && e.hasBookmarks === false,
@@ -136,7 +136,6 @@ export const RULES: readonly Rule[] = [
     appliesTo: DOCUMENT,
     test: changedAfterSigning,
   },
-  // 1.2: фрагменты и УЛ без «.ИУЛ.» в имени
   {
     // Пропущен предыдущий номер: «Фрагмент 1» и «Фрагмент 3»; «Фрагмент 2» без «Фрагмент 1».
     code: 'W04_fragment_gap',
@@ -151,7 +150,6 @@ export const RULES: readonly Rule[] = [
     appliesTo: ['iul-unnamed'],
     test: () => true,
   },
-  // задача 1.4: подписи
   {
     // Подпись есть, но имя совпадает с файлом только без учёта регистра или пробелов.
     code: 'W07_signature_name_mismatch',

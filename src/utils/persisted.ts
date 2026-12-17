@@ -4,8 +4,7 @@ const storageKey = `doc-hash-persisted`;
 
 type StorageKey = 'objectName' | 'fileHash' | 'algo' | 'crc32Case' | 'timeZone' | 'designation' | 'documentName' | 'version' | 'lastChangeNumber' | 'users' | 'checkProfile' | DocumentField;
 
-// Ключи, которые писали старые версии и которые больше не нужны.
-// `fileLink` хранил готовый DOCX как data URL (до задачи 0.2).
+// Ключи старых версий: `fileLink` хранил готовый DOCX как data URL.
 const legacyKeys = ['fileLink'] as const;
 
 export type WriteErrorListener = (key: StorageKey, error: unknown) => void;
@@ -53,19 +52,12 @@ export function write(key: StorageKey, rawValue: string | object): boolean {
   }
 }
 
-export function remove(key: StorageKey) {
-  removeRaw(`${storageKey}/${key}`);
-}
-
-/** Удаляет ключи, которые писали старые версии приложения (DOCX как data URL и т. п.). */
 export function removeLegacyKeys() {
-  legacyKeys.forEach((key) => removeRaw(`${storageKey}/${key}`));
-}
-
-function removeRaw(accessKey: string) {
-  try {
-    localStorage.removeItem(accessKey);
-  } catch {
-    // Не критично: localStorage может быть недоступен (запрет в настройках браузера).
+  for (const key of legacyKeys) {
+    try {
+      localStorage.removeItem(`${storageKey}/${key}`);
+    } catch {
+      // Не критично: localStorage может быть недоступен (запрет в настройках браузера).
+    }
   }
 }

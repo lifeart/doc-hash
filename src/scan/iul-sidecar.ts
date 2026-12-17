@@ -1,12 +1,12 @@
 // Данные УЛ из файла `<имя без расширения>.ИУЛ.json` рядом с документом (формат — как в testdata).
-// Пока нет разбора текста УЛ (1.3), это единственный источник `PackageEntry.iul` в сканере.
+// Текст самого УЛ не разбирается: это единственный источник `PackageEntry.iul` в сканере.
 
 import type { IulData, IulSigner, PackageEntry } from '@/rules/types';
 import { baseName, isIul, isSignature, stem } from '@/rules/files';
 
-export const IUL_SIDECAR_SUFFIX = '.ИУЛ.json';
+const IUL_SIDECAR_SUFFIX = '.ИУЛ.json';
 
-export const isIulSidecar = (path: string): boolean => path.endsWith(IUL_SIDECAR_SUFFIX);
+const isIulSidecar = (path: string): boolean => path.endsWith(IUL_SIDECAR_SUFFIX);
 
 const isString = (v: unknown): v is string => typeof v === 'string';
 const isNullableString = (v: unknown): v is string | null => v === null || v === undefined || isString(v);

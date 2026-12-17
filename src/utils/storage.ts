@@ -1,6 +1,5 @@
-// Хранилище данных приложения в IndexedDB (задача 0.2).
-// Нужно для будущего реестра проекта и всего, что не помещается в localStorage.
-// Сеть не используется: данные остаются в браузере пользователя.
+// Хранилище данных приложения в IndexedDB — для того, что не помещается в localStorage
+// (справочник людей). Сеть не используется: данные остаются в браузере пользователя.
 import {
   createStore,
   del,
@@ -10,8 +9,8 @@ import {
   type UseStore,
 } from 'idb-keyval';
 
-export const STORAGE_DB_NAME = 'doc-hash';
-export const STORAGE_STORE_NAME = 'kv';
+const STORAGE_DB_NAME = 'doc-hash';
+const STORAGE_STORE_NAME = 'kv';
 
 let store: UseStore | null = null;
 
@@ -23,9 +22,7 @@ function getStore(): UseStore {
   if (!isStorageAvailable()) {
     throw new Error('IndexedDB недоступен в этом окружении');
   }
-  if (store === null) {
-    store = createStore(STORAGE_DB_NAME, STORAGE_STORE_NAME);
-  }
+  store ??= createStore(STORAGE_DB_NAME, STORAGE_STORE_NAME);
   return store;
 }
 
@@ -51,18 +48,13 @@ export async function storageKeys(): Promise<string[]> {
 
 let persistRequest: Promise<boolean> | null = null;
 
-/**
- * Просит браузер не вытеснять данные сайта (`navigator.storage.persist()`).
- * Вызывается один раз за сессию; `true`, если хранилище уже стойкое или браузер согласился.
- */
-export function requestPersistentStorage(): Promise<boolean> {
-  if (persistRequest === null) {
-    persistRequest = doRequestPersistentStorage();
-  }
+/** Просит браузер не вытеснять данные сайта, один раз за сессию. */
+function requestPersistentStorage(): Promise<boolean> {
+  persistRequest ??= persist();
   return persistRequest;
 }
 
-async function doRequestPersistentStorage(): Promise<boolean> {
+async function persist(): Promise<boolean> {
   const storageManager =
     typeof navigator !== 'undefined' ? navigator.storage : undefined;
   if (!storageManager || typeof storageManager.persist !== 'function') {

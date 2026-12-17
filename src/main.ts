@@ -20,7 +20,7 @@ renderComponent(
   document.getElementById("app")!
 );
 
-// Офлайн-режим и подсказка об обновлении (задача 0.6). Отдельный корень,
+// Офлайн-режим и подсказка об обновлении. Отдельный корень,
 // а не часть App: веб-компонент <doc-hash> рендерит App без SW.
 const pwaState = new PwaState();
 const pwaRoot = document.createElement("div");
