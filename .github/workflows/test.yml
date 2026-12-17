@@ -37,15 +37,12 @@ jobs:
         run: |
           pnpm run build
           test -f dist/tests.html
-      # чистые модули (правила, разбор, хэши) — в node
       - name: Node tests
         run: pnpm run test:node
-      # тесты компонентов — в headless Chromium
       - name: Install Chromium for Playwright
         run: pnpm exec playwright install --with-deps chromium
       - name: Browser tests
         run: pnpm run test:browser
-      # static.yml публикует именно эту сборку (без повторной установки и сборки)
       - name: Upload Pages artifact
         if: ${{ inputs.upload-dist }}
         uses: actions/upload-pages-artifact@v3

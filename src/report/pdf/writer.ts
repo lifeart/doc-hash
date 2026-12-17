@@ -1,6 +1,6 @@
-// Минимальный писатель PDF 1.7 (задача 1.5): страницы A4, текст встроенным TrueType-шрифтом
+// Минимальный писатель PDF 1.7: страницы A4, текст встроенным TrueType-шрифтом
 // (Type0 / CIDFontType2, Identity-H, ToUnicode — текст ищется и копируется, кириллица без потерь),
-// линии и цвет. Потоки сжаты FlateDecode (fflate). Без сторонних PDF-библиотек, без сети и eval.
+// линии и цвет. Потоки сжаты FlateDecode (fflate).
 import { zlibSync } from 'fflate';
 import type { TtfFont } from './ttf';
 

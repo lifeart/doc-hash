@@ -1,5 +1,5 @@
 // Что записано в открепленной подписи CMS/CAdES (.sig, .p7s, .sgn, .sign): подписанты, сертификаты,
-// алгоритмы, заявленное время подписания (задача 1.4). Только разбор структуры без сети:
+// алгоритмы, заявленное время подписания. Только разбор структуры без сети:
 // математика подписи, соответствие подписи файлу, цепочка, отзыв и квалифицированность
 // сертификата НЕ проверяются (AGENTS.md, принцип 4; decisions.md, п. 8).
 
@@ -64,7 +64,7 @@ const ALGORITHMS: Record<string, string> = {
   '1.2.840.10045.4.3.4': 'ECDSA с SHA-512',
 };
 
-export const algorithmInfo = (oid: string): AlgorithmInfo => ({
+const algorithmInfo = (oid: string): AlgorithmInfo => ({
   oid,
   name: ALGORITHMS[oid] ?? oid,
   gost: oid.startsWith('1.2.643.'),
@@ -268,10 +268,8 @@ function parseDer(bytes: Uint8Array): SignatureInfo {
 
 /** Разбирает файл подписи. Не бросает исключений: испорченный файл — `{ ok: false }`. */
 export function parseSignature(bytes: Uint8Array): SignatureInfo {
-  const candidates = bytes[0] === 0x30 ? [bytes] : [];
-  const decoded = bytes[0] === 0x30 ? null : decodeText(bytes);
-  if (decoded) candidates.push(decoded);
-  for (const data of candidates) {
+  const data = bytes[0] === 0x30 ? bytes : decodeText(bytes);
+  if (data) {
     try {
       return parseDer(data);
     } catch {

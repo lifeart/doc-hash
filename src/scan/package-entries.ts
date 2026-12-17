@@ -1,4 +1,4 @@
-// Факты о файлах пакета для движка правил (вход checkPackage из задачи 1.1).
+// Факты о файлах пакета для движка правил (вход checkPackage).
 
 import type { PackageEntry } from '@/rules/types';
 import { keyForPath, normalizeRelativePath } from './paths';
@@ -52,8 +52,8 @@ export function toIsoWithOffset(ms: number, timeZone = DEFAULT_TIME_ZONE): strin
 }
 
 /**
- * Файлы набора → PackageEntry[]. `crc32`, `hasTextLayer` и `iul` пустые: их заполнят
- * хэширование (0.3), разбор PDF (1.3) и разбор УЛ. Повторы пути убираются (остаётся последний),
+ * Файлы набора → PackageEntry[] без чтения содержимого: `crc32`, `hasTextLayer` и `iul` пустые
+ * (их заполняет collectEntries). Повторы пути убираются (остаётся последний),
  * порядок — как у первых вхождений.
  */
 export function toPackageEntries(

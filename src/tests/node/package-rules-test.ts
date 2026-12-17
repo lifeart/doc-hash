@@ -1,4 +1,4 @@
-// Задачи 1.1–1.4 (перенесено из spec/). Движок правил должен выдавать ровно то, что записано в expected.json.
+// Задачи 1.1–1.4: движок правил должен выдавать ровно то, что записано в expected.json.
 import { module, test } from 'qunit';
 import { checkPackage } from '@/rules/engine';
 import type { PackageEntry, RuleCode } from '@/rules/types';
@@ -16,7 +16,7 @@ function byPath(findings: { path: string; code: RuleCode }[]) {
   return m;
 }
 
-module('Spec | rules | checkPackage', function () {
+module('Node | rules | checkPackage', function () {
   test('федеральный профиль совпадает с expected.json', function (assert) {
     const got = byPath(checkPackage(entries));
     for (const e of entries) {

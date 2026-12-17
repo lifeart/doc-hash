@@ -17,6 +17,8 @@ export const MM_PER_INCH = 25.4;
 export const twipsToPx = (twips: number) => (twips * PX_PER_INCH) / TWIPS_PER_INCH;
 export const mmToPx = (mm: number) => (mm * PX_PER_INCH) / MM_PER_INCH;
 export const pxToMm = (px: number) => (px * MM_PER_INCH) / PX_PER_INCH;
+/** CSS-длина в мм для размера в px. */
+export const cssMm = (px: number) => `${pxToMm(px).toFixed(2)}mm`;
 export const mmToTwips = (mm: number) => Math.round((mm * TWIPS_PER_INCH) / MM_PER_INCH);
 
 export type Size = { width: number; height: number };

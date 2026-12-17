@@ -1,6 +1,5 @@
-// Выгрузка результатов проверки пакета в браузере (задача 1.5). Модуль грузится лениво, по первой
-// кнопке «Выгрузка»: fflate, писатель PDF и шрифты не попадают в основной чанк. Шрифты — локальные
-// файлы сборки (assets/DejaVuSans-*.ttf, они в precache service worker'а), без CDN; всё — без сети.
+// Выгрузка в браузере. Модуль грузится лениво, по первой кнопке «Выгрузка»: fflate, писатель PDF
+// и шрифты не попадают в основной чанк. Шрифты — файлы сборки из precache service worker'а, без сети.
 import regularUrl from './fonts/DejaVuSans.ttf?url';
 import boldUrl from './fonts/DejaVuSans-Bold.ttf?url';
 import type { ReportFonts } from './readiness-pdf';

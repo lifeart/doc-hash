@@ -11,10 +11,9 @@ import { t } from '@/utils/t';
 import { DocumentDTO, FileDTO } from '@/utils/file-manager';
 import type { Person } from '@/people/types';
 import { facsimileSrc, resolveSigners } from '@/people/signers';
-import { pxToMm } from '@/people/fit';
+import { cssMm } from '@/people/fit';
 import { SIGNATURE_ROW_HEIGHT_MM, signatureSizeInSheet } from '@/people/iul-geometry';
 
-const mm = (px: number) => `${pxToMm(px).toFixed(2)}mm`;
 
 function nameForAlgo(algo: AlgorithmType) {
   return algos.find((a) => a.value === algo)?.label || '';
@@ -45,7 +44,7 @@ export class Print extends Component<{
         ...signer,
         src: signer.facsimile && size.width > 0 ? facsimileSrc(signer.facsimile) : '',
         // ширина как в .docx; в узкой графе печати картинка ужмётся, пропорции сохранятся
-        imgStyle: `width: ${mm(size.width)}; max-width: 100%; height: auto; vertical-align: middle;`,
+        imgStyle: `width: ${cssMm(size.width)}; max-width: 100%; height: auto; vertical-align: middle;`,
       };
     });
   }

@@ -1,5 +1,5 @@
 // Задача 1.5: перечень файлов для заключения (CSV, XLSX) и отчёт о готовности (PDF).
-import { module, skip, test } from 'qunit';
+import { module, test } from 'qunit';
 import { unzipSync, strFromU8 } from 'fflate';
 import manifest from '@/tests/fixtures/package-manifest.json';
 import expected from '@/tests/fixtures/expected.json';
@@ -16,6 +16,7 @@ import { parseTtf } from '@/report/pdf/ttf';
 import { RULES_VERSION } from '@/rules/config';
 import type { PdfjsLib } from '@/scan/pdf-facts';
 import { buildExport, type ExportInput } from '@/report/build';
+import { nodeTest, readRepoFile } from './testdata-files';
 
 const entries = manifest.entries as PackageEntry[];
 const TZ = 'Europe/Moscow';
@@ -30,25 +31,12 @@ const entry = (path: string, extra: Partial<PackageEntry> = {}): PackageEntry =>
   ...extra,
 });
 
-const isNode = (): boolean =>
-  typeof (globalThis as { process?: { versions?: { node?: string } } }).process?.versions?.node === 'string';
-const nodeTest = isNode() ? test : skip;
-
 let fonts: Promise<ReportFonts> | null = null;
-/** Шрифты отчёта: в node — с диска, в браузере (tests.html) — с dev-сервера Vite. */
 function loadFonts(): Promise<ReportFonts> {
-  return (fonts ??= (async () => {
-    const read = async (name: string): Promise<Uint8Array> => {
-      if (isNode()) {
-        const specifier = 'node:fs';
-        const fs = (await import(/* @vite-ignore */ specifier)) as { readFileSync(path: string): Uint8Array };
-        return new Uint8Array(fs.readFileSync(`src/report/fonts/${name}`));
-      }
-      const response = await fetch(`/src/report/fonts/${name}`);
-      return new Uint8Array(await response.arrayBuffer());
-    };
-    return { regular: await read('DejaVuSans.ttf'), bold: await read('DejaVuSans-Bold.ttf') };
-  })());
+  return (fonts ??= (async () => ({
+    regular: await readRepoFile('src/report/fonts/DejaVuSans.ttf'),
+    bold: await readRepoFile('src/report/fonts/DejaVuSans-Bold.ttf'),
+  }))());
 }
 
 /** Ячейки листа XLSX: строки по номерам, значения как текст; t — тип ячейки. */

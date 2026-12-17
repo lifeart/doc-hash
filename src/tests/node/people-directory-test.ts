@@ -15,14 +15,11 @@ import {
   upsertPerson,
   BACKUP_FORMAT,
 } from '@/people/directory';
-import { encodePng } from '@/people/png';
+import { toFacsimile } from '@/people/image';
 import type { Person } from '@/people/types';
 import { blank, fillRect } from './people-helpers';
 
-const png = () => {
-  const img = fillRect(blank(30, 10, [0, 0, 0, 0]), 2, 2, 20, 5, [0, 0, 0, 255]);
-  return { png: encodePng(img.data, 30, 10), width: 30, height: 10 };
-};
+const png = () => toFacsimile(fillRect(blank(30, 10, [0, 0, 0, 0]), 2, 2, 20, 5, [0, 0, 0, 255]));
 
 const ivanov = (): Person =>
   createPerson({ id: 'p1', lastName: ' Иванов ', initials: 'И.И.', position: 'ГИП', defaultRole: 'ГИП', facsimile: png(), signatureScale: 120 });

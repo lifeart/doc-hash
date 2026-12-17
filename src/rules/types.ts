@@ -1,4 +1,4 @@
-// Контракт движка правил (задача 1.1). Движок получает только факты о файлах и не читает файлы сам.
+// Контракт движка правил. Движок получает только факты о файлах и не читает файлы сам.
 
 export interface IulSigner { role: string; name: string; date: string }
 
@@ -27,13 +27,13 @@ export interface PackageEntry {
   /** Данные УЛ этого файла, если УЛ найден и разобран. */
   iul: IulData | null;
   virtual?: boolean;
-  /** Только у файла подписи, если его удалось прочитать: что записано внутри (задача 1.4). */
+  /** Только у файла подписи, если его удалось прочитать: что записано внутри. */
   signature?: SignatureInfo;
-  /** Число страниц PDF; нет или null — не PDF или не проверяли (задача 1.3). */
+  /** Число страниц PDF; нет или null — не PDF или не проверяли. */
   pageCount?: number | null;
-  /** Есть ли в PDF закладки (оглавление); нет или null — не проверяли (задача 1.3). */
+  /** Есть ли в PDF закладки (оглавление); нет или null — не проверяли. */
   hasBookmarks?: boolean | null;
-  /** Пользователь отметил файл как скан с бумажного оригинала: E03 не применяется (задача 1.3). */
+  /** Пользователь отметил файл как скан с бумажного оригинала: E03 не применяется. */
   scannedOriginal?: boolean;
 }
 
@@ -88,14 +88,10 @@ export type RuleCode =
   | 'W01_name_over_44'
   | 'W02_crc_leading_zero_dropped'
   | 'W03_same_name_other_folder'
-  // 1.2
   | 'W04_fragment_gap'
   | 'W05_iul_not_named'
-  // задача 1.4: подписи
   | 'W07_signature_name_mismatch'
-  // 1.3: PDF
   | 'W06_no_bookmarks'
-  // было E10
   | 'W08_iul_missing';
 
 export interface Finding {

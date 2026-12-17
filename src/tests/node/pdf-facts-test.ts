@@ -1,6 +1,6 @@
 // Задача 1.3: текстовый слой, страницы и закладки PDF — на настоящих файлах testdata/package.
 // Читает файлы с диска, поэтому идёт только в node (test:node); в браузере (tests.html) пропускается.
-import { module, skip, test } from 'qunit';
+import { module, test } from 'qunit';
 import manifest from '@/tests/fixtures/package-manifest.json';
 import expected from '@/tests/fixtures/expected.json';
 import { checkPackage } from '@/rules/engine';
@@ -9,6 +9,7 @@ import type { PackageEntry } from '@/rules/types';
 import { countNonWhitespace, readPdfFacts, UNKNOWN_PDF, type PdfjsLib, type PdfSource } from '@/scan/pdf-facts';
 import { collectEntries, type CheckSource } from '@/scan/check-input';
 import { buildPdf } from './pdf-builder';
+import { nodeTest } from './testdata-files';
 
 interface NodeFs {
   openAsBlob(path: string): Promise<Blob>;
@@ -20,8 +21,6 @@ interface NodeFs {
   };
 }
 
-const nodeVersion = (globalThis as { process?: { versions?: { node?: string } } }).process?.versions?.node;
-const nodeTest = nodeVersion ? test : skip;
 // Имена модулей в переменных, чтобы Vite не тянул их в браузерную сборку tests.html.
 const FS = 'node:fs';
 const PDFJS_LEGACY = 'pdfjs-dist/legacy/build/pdf.mjs';

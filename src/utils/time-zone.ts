@@ -1,6 +1,5 @@
-// Часовой пояс для дат в ИУЛ и в имени файла (задача 0.4). Пока по умолчанию
-// Europe/Moscow (docs/agents/open-questions.md); значение берётся из настройки
-// `timeZone`, экран для неё — позже.
+// Часовой пояс для дат в ИУЛ и в имени файла: настройка `timeZone` (экрана для неё пока нет),
+// по умолчанию Europe/Moscow (docs/agents/open-questions.md).
 import { read } from './persisted';
 
 export const DEFAULT_TIME_ZONE = 'Europe/Moscow';

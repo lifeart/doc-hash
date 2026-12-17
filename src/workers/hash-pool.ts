@@ -1,4 +1,4 @@
-// Пул воркеров хэширования (задача 0.3): по файлу на воркер,
+// Пул воркеров хэширования: по файлу на воркер,
 // max(1, hardwareConcurrency - 1) воркеров, отмена — terminate() и пересоздание.
 // Из hash-core — только типы: hash-wasm грузится в воркере, а не в основном бандле.
 import type {
@@ -26,7 +26,7 @@ export function isAbortError(e: unknown) {
   return (e as { name?: unknown } | null)?.name === 'AbortError';
 }
 
-export function defaultPoolSize() {
+function defaultPoolSize() {
   const cores =
     typeof navigator !== 'undefined' ? navigator.hardwareConcurrency || 2 : 2;
   return Math.max(1, cores - 1);

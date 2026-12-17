@@ -21,10 +21,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Tests must pass before anything is published. The test job builds dist/
-  # (pnpm 8, --frozen-lockfile, ELECTRON_SKIP_BINARY_DOWNLOAD=1) and, with
-  # upload-dist, uploads it as the Pages artifact once every test is green,
-  # so the deployed site is exactly the build that was tested.
+  # test.yml builds dist/ and uploads it as the Pages artifact only after all
+  # tests pass, so the deployed site is exactly the build that was tested.
   test:
     uses: ./.github/workflows/test.yml
     with:

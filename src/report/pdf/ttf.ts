@@ -1,4 +1,4 @@
-// Разбор TrueType ровно настолько, чтобы встроить шрифт в PDF (задача 1.5): символ → номер глифа
+// Разбор TrueType ровно настолько, чтобы встроить шрифт в PDF: символ → номер глифа
 // (cmap, форматы 4 и 12), ширины глифов (hmtx) и метрики для FontDescriptor.
 
 export interface TtfFont {
@@ -6,7 +6,6 @@ export interface TtfFont {
   postScriptName: string;
   bytes: Uint8Array;
   unitsPerEm: number;
-  numGlyphs: number;
   /** [xMin, yMin, xMax, yMax] в единицах шрифта. */
   bbox: [number, number, number, number];
   ascent: number;
@@ -54,7 +53,6 @@ export function parseTtf(bytes: Uint8Array): TtfFont {
   const numberOfHMetrics = u16(hhea + 34);
   let ascent = i16(hhea + 4);
   let descent = i16(hhea + 6);
-  const numGlyphs = u16(table('maxp') + 4);
   const hmtx = table('hmtx');
 
   let capHeight = ascent;
@@ -74,7 +72,6 @@ export function parseTtf(bytes: Uint8Array): TtfFont {
     postScriptName: readPostScriptName(bytes, view, tables.get('name')) ?? 'Font',
     bytes,
     unitsPerEm,
-    numGlyphs,
     bbox,
     ascent,
     descent,

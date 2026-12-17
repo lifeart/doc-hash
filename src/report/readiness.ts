@@ -1,5 +1,5 @@
-// Отчёт о готовности пакета (задача 1.5): сводка, замечания по файлам с текстом и нормой, дата
-// проверки, версия правил и профиль. Чистая модель: её рисуют PDF (readiness-pdf.ts) и лист XLSX.
+// Отчёт о готовности пакета: сводка, замечания по файлам с текстом и нормой, дата проверки,
+// версия правил и профиль. Модель, которую рисуют PDF (readiness-pdf.ts) и лист XLSX.
 import type { Finding, PackageEntry, Profile, RuleCode } from '@/rules/types';
 import { RULE_MESSAGES } from '@/rules/messages';
 import { RULES_VERSION } from '@/rules/config';

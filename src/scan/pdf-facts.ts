@@ -1,4 +1,4 @@
-// Факты о PDF для правил E03 и W06 (задача 1.3): есть ли текстовый слой, сколько страниц, есть ли закладки.
+// Факты о PDF для правил E03 и W06: есть ли текстовый слой, сколько страниц, есть ли закладки.
 // Библиотека pdfjs передаётся параметром: в браузере — основная сборка со своим воркером
 // (pdf-loader.ts), в node-тестах — legacy-сборка. Сам модуль без DOM.
 
@@ -18,22 +18,22 @@ export interface PdfFacts {
 }
 
 /** Тот же порог, что у эталона: `pdftotext -l 3` и ≥ 20 непробельных символов (tools/testset/build_manifest.py). */
-export const TEXT_LAYER_PAGES = 3;
-export const TEXT_LAYER_MIN_CHARS = 20;
+const TEXT_LAYER_PAGES = 3;
+const TEXT_LAYER_MIN_CHARS = 20;
 /** Кусок, которым читается файл: pdfjs просит только нужные диапазоны, файл целиком не читается. */
-export const PDF_RANGE_CHUNK = 64 * 1024;
+const PDF_RANGE_CHUNK = 64 * 1024;
 
 /**
  * Без `startxref` в конце файла pdfjs восстанавливает структуру, перебирая весь файл (81 МБ мусора — около
  * 16 секунд). Это делаем только для файлов не больше этого размера; больший файл без `startxref` — испорченный.
  */
-export const PDF_RECOVERY_MAX_BYTES = 8 * 1024 * 1024;
+const PDF_RECOVERY_MAX_BYTES = 8 * 1024 * 1024;
 const TAIL_BYTES = 64 * 1024;
 /**
  * Сколько ждать, что pdfjs сам завершит разбор после ошибки чтения файла (обычно — миллисекунды).
  * Дальше разбор прерывается `task.destroy()`, а результат — «не знаем».
  */
-export const PDF_READ_ERROR_GRACE_MS = 1000;
+const PDF_READ_ERROR_GRACE_MS = 1000;
 
 export const UNKNOWN_PDF: PdfFacts = { hasTextLayer: null, pageCount: null, hasBookmarks: null };
 /** Испорченный PDF: текста из него не достать, как и у эталона (`pdftotext` ничего не выдаёт). */

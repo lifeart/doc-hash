@@ -1,5 +1,4 @@
-// ИУЛ в .docx (createAssuranceSheet): после обновления docx файл собирается, открывается как zip
-// и содержит то, что ввёл пользователь, — подписантов, обозначение, имя файла и контрольную сумму.
+// ИУЛ в .docx (createAssuranceSheet): подписанты, обозначение, файлы с контрольными суммами, факсимиле и даты.
 import { module, test } from 'qunit';
 import { unzipSync, strFromU8 } from 'fflate';
 import { createAssuranceSheet } from '@/utils/document-creator';
@@ -7,10 +6,11 @@ import { AlgorithmType } from '@/utils/constants';
 import type { DocumentDTO, FileDTO } from '@/utils/file-manager';
 import type { User } from '@/utils/constants';
 import { createPerson } from '@/people/directory';
-import { encodePng } from '@/people/png';
+import { toFacsimile } from '@/people/image';
 import { fitSignature } from '@/people/fit';
 import { signatureBoxPx, SIGNATURE_ROW_HEIGHT_TWIPS } from '@/people/iul-geometry';
 import type { Person } from '@/people/types';
+import { blank } from './people-helpers';
 
 const doc = {
   objectName: 'Тестовый объект',
@@ -28,67 +28,41 @@ const file = (name: string, crc: string) =>
     hash: { [AlgorithmType.MD5]: '', [AlgorithmType.SHA1]: '', [AlgorithmType.SHA256]: '', [AlgorithmType.CRC32]: crc },
   }) as unknown as FileDTO;
 
-async function documentXml(files: FileDTO[]): Promise<string> {
-  const blob = await createAssuranceSheet({
-    hashFunction: [AlgorithmType.CRC32],
-    users: [
-      { role: 'Разработал', lastName: 'Иванов' },
-      { role: 'Проверил', lastName: 'Петров' },
-    ],
-    doc,
-    files,
-  });
+async function sheet(
+  users: User[],
+  { people = [], today = '16.12.2026', files = [file('ТСТ-01-ПЗ.pdf', 'abcdef01')] }: { people?: Person[]; today?: string; files?: FileDTO[] } = {},
+) {
+  const blob = await createAssuranceSheet({ hashFunction: [AlgorithmType.CRC32], users, people, today, doc, files });
   const zip = unzipSync(new Uint8Array(await blob.arrayBuffer()));
-  assertDefined(zip['word/document.xml']);
-  return strFromU8(zip['word/document.xml']);
+  const xml = zip['word/document.xml'];
+  if (xml === undefined) throw new Error('word/document.xml нет в архиве');
+  return { zip, xml: strFromU8(xml) };
 }
 
-function assertDefined<T>(v: T | undefined): asserts v is T {
-  if (v === undefined) throw new Error('word/document.xml нет в архиве');
-}
+const plainUsers: User[] = [
+  { role: 'Разработал', lastName: 'Иванов' },
+  { role: 'Проверил', lastName: 'Петров' },
+];
 
 module('Node | ИУЛ | createAssuranceSheet (docx)', function () {
   test('один файл: подписанты, обозначение, имя файла и CRC32 в документе', async function (assert) {
-    const xml = await documentXml([file('ТСТ-01-ПЗ.pdf', 'abcdef01')]);
+    const { xml } = await sheet(plainUsers);
     for (const text of ['Иванов', 'Петров', 'Разработал', 'ТСТ-01-ПЗ', 'ТСТ-01-ПЗ.pdf', 'ABCDEF01']) {
       assert.ok(xml.includes(text), text);
     }
   });
 
   test('несколько файлов: у каждого своя строка', async function (assert) {
-    const xml = await documentXml([file('a.pdf', '00000001'), file('b.pdf', '00000002')]);
+    const { xml } = await sheet(plainUsers, { files: [file('a.pdf', '00000001'), file('b.pdf', '00000002')] });
     for (const text of ['a.pdf', 'b.pdf', '00000001', '00000002']) assert.ok(xml.includes(text), text);
   });
 });
 
-// Факсимиле в ИУЛ: картинка в графе «Подпись», размер по fitSignature, дата подписания.
-async function sheet(users: User[], people: Person[] = [], today = '16.12.2026') {
-  const blob = await createAssuranceSheet({
-    hashFunction: [AlgorithmType.CRC32],
-    users,
-    people,
-    today,
-    doc,
-    files: [file('ТСТ-01-ПЗ.pdf', 'abcdef01')],
-  });
-  const zip = unzipSync(new Uint8Array(await blob.arrayBuffer()));
-  assertDefined(zip['word/document.xml']);
-  return { zip, xml: strFromU8(zip['word/document.xml']) };
-}
-
 const rowWith = (xml: string, text: string) =>
   (xml.match(/<w:tr>.*?<\/w:tr>|<w:tr [^>]*>.*?<\/w:tr>/gs) ?? []).find((row) => row.includes(text)) ?? '';
 
-const signatureImage = () => {
-  const w = 60;
-  const h = 20;
-  const data = new Uint8Array(w * h * 4);
-  for (let i = 3; i < data.length; i += 4) data[i] = 255;
-  return { png: encodePng(data, w, h), width: w, height: h };
-};
-
 module('Node | ИУЛ | факсимиле в .docx', function () {
-  const ivanov = createPerson({ id: 'p1', lastName: 'Иванов', initials: 'И.И.', facsimile: signatureImage(), signatureScale: 100 });
+  const ivanov = createPerson({ id: 'p1', lastName: 'Иванов', initials: 'И.И.', facsimile: toFacsimile(blank(60, 20, [0, 0, 0, 255])), signatureScale: 100 });
   const petrov = createPerson({ id: 'p2', lastName: 'Петров' });
   const signers: User[] = [
     { role: 'Разработал', lastName: 'Иванов И.И.', personId: 'p1', dateMode: 'today', facsimile: true },
@@ -96,7 +70,7 @@ module('Node | ИУЛ | факсимиле в .docx', function () {
   ];
 
   test('картинка в архиве и в строке подписанта, размер по fitSignature', async function (assert) {
-    const { zip, xml } = await sheet(signers, [ivanov, petrov]);
+    const { zip, xml } = await sheet(signers, { people: [ivanov, petrov] });
     const media = Object.keys(zip).filter((name) => /^word\/media\/.+\.png$/.test(name));
     assert.strictEqual(media.length, 1, media.join());
     const row = rowWith(xml, 'Иванов И.И.');
@@ -119,7 +93,7 @@ module('Node | ИУЛ | факсимиле в .docx', function () {
 
   test('факсимиле выключено у подписанта — рисунка нет, документ как без справочника', async function (assert) {
     const off = signers.map((u) => ({ ...u, facsimile: false, dateMode: 'empty' as const }));
-    const { zip, xml } = await sheet(off, [ivanov, petrov]);
+    const { zip, xml } = await sheet(off, { people: [ivanov, petrov] });
     assert.notOk(Object.keys(zip).some((name) => name.startsWith('word/media/')));
     for (const part of ['<w:drawing>', 'w:trHeight', 'w:tcMar']) assert.notOk(xml.includes(part), part);
     const legacy = await sheet([

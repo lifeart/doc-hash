@@ -6,8 +6,6 @@ export interface RuleContext {
   profile: Profile;
   /** Часовой пояс для даты изменения файла. */
   timeZone: string;
-  /** Есть ли в пакете файл с таким путём. */
-  has(path: string): boolean;
   /**
    * Подписи `base.sig`, `base.p7s`… в порядке пакета: расширение подписи — без учёта
    * регистра (`X.pdf.SIG`), остальное имя — точно (rules.md, «Классы файлов»).
@@ -58,7 +56,6 @@ export function createContext(entries: PackageEntry[], options: RuleOptions = {}
   return {
     profile: options.profile ?? 'federal',
     timeZone: options.timeZone ?? 'Europe/Moscow',
-    has: (path) => paths.has(path),
     signaturesOf: (base) => signatures.get(base) ?? [],
     hasSignatureTarget: (prefix) => paths.has(prefix) || targetPrefixes.has(prefix),
     hasLooseSignatureTarget: (prefix) => looseTargets.has(looseKey(prefix)),

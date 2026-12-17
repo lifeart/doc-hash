@@ -68,6 +68,6 @@ module('Node | texts | тексты замечаний и справка (1.6)',
     assert.ok(t.mchd_note.includes('МЧД') && t.mchd_note.includes('подаёт заявление'));
     assert.ok(t.package_check_disclaimer.includes('не замена экспертизы'));
     assert.ok(t.signatures_note.startsWith('Предварительная проверка без сети'));
-    assert.ok(t.signatures_note.includes('не юридическая проверка'));
+    assert.ok(t.signatures_note.includes('не юридическая проверка квалифицированной'));
   });
 });

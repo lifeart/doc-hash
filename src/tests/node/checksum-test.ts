@@ -1,9 +1,9 @@
-// Задача 0.4. Спецификация: когда появится src/utils/checksum.ts, перенести в src/tests/node/.
+// Задача 0.4: нормализация и сравнение CRC32.
 import { module, test } from 'qunit';
 import { formatCrc32, compareCrc32 } from '@/utils/checksum';
 import samples from '@/tests/fixtures/real-samples.json';
 
-module('Spec | utils | checksum', function () {
+module('Node | utils | checksum', function () {
   test('formatCrc32 даёт 8 знаков с ведущими нулями', function (assert) {
     assert.strictEqual(formatCrc32('cbf43926'), 'CBF43926');
     assert.strictEqual(formatCrc32('7ac1df0'), '07AC1DF0');

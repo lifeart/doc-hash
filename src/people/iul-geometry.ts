@@ -1,5 +1,4 @@
-// Геометрия таблицы ИУЛ в .docx (document-creator.ts) и размер графы «Подпись».
-// Ширины колонок — в twips (DXA): 1 дюйм = 1440 twips = 96 px = 25,4 мм.
+// Геометрия таблицы ИУЛ в .docx (document-creator.ts) и размер графы «Подпись». Ширины — в twips (DXA).
 import { fitSignature, mmToPx, mmToTwips, twipsToPx, type Size } from './fit';
 import type { ResolvedSigner } from './signers';
 
@@ -19,21 +18,14 @@ export const IUL_COLUMN_WIDTHS: readonly number[] = [
 ];
 export const IUL_TABLE_WIDTH = COLUMN * IUL_COLUMN_WIDTHS.length;
 
-/**
- * Строка подписанта: «Характер работы» 30 %, «Фамилия» 20 %, «Подпись» 20 %, «Дата» 30 %
- * ширины таблицы — так ячейки заданы в document-creator.ts (и совпадает с сеткой: колонки 6 и 7).
- */
+/** Графа «Подпись» — 20 % ширины таблицы, как в document-creator.ts (колонки 6 и 7 сетки). */
 export const SIGNATURE_CELL_PERCENT = 20;
 export const SIGNATURE_CELL_WIDTH_TWIPS = (IUL_TABLE_WIDTH * SIGNATURE_CELL_PERCENT) / 100;
 
 /** Поля ячейки «Подпись» слева и справа, когда в ИУЛ есть факсимиле: ≈ 1 мм. */
 export const SIGNATURE_CELL_MARGIN_TWIPS = 57;
 
-/**
- * Высота строки подписанта, когда хоть у кого-то есть факсимиле: 14 мм.
- * Подпись при этом не выше 12 мм (14 − 2 × 1 мм поля), а строки одной высоты не «прыгают».
- * Без факсимиле высота не задаётся — документ как раньше.
- */
+/** Высота строки подписанта, когда хоть у кого-то есть факсимиле: подпись не выше 12 мм (14 − 2 × 1 мм поля). */
 export const SIGNATURE_ROW_HEIGHT_MM = 14;
 export const SIGNATURE_ROW_HEIGHT_TWIPS = mmToTwips(SIGNATURE_ROW_HEIGHT_MM);
 

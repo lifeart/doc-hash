@@ -49,7 +49,7 @@ const createFake = () => new FakeWorker() as unknown as Worker;
 const big = () =>
   new Blob([new Uint8Array(4 * 1024 * 1024).map((_, i) => i % 251)]);
 
-module('Unit | workers | hash-pool', function (hooks) {
+module('Node | workers | hash-pool', function (hooks) {
   hooks.beforeEach(() => FakeWorker.reset());
 
   test('считает все алгоритмы, не больше size воркеров одновременно', async function (assert) {

@@ -1,23 +1,15 @@
-// Файлы выгрузки результатов проверки (задача 1.5): CSV и XLSX перечня, PDF отчёта. Без DOM и сети:
+// Файлы выгрузки результатов проверки: CSV и XLSX перечня, PDF отчёта. Без DOM и сети:
 // шрифты для PDF передаёт вызывающий (в приложении — export.ts, в тестах — с диска).
-import type { Finding, PackageEntry, Profile } from '@/rules/types';
 import { t } from '@/utils/t';
 import { REGISTER_HEADERS, REGISTER_WIDTHS, registerCells, registerRows } from './register';
 import { toCsv } from './csv';
 import { buildXlsx, XLSX_MIME } from './xlsx';
-import { FINDING_HEADERS, FINDING_WIDTHS, findingRows, readinessReport } from './readiness';
+import { FINDING_HEADERS, FINDING_WIDTHS, findingRows, readinessReport, type ReadinessInput } from './readiness';
 import { readinessPdf, type ReportFonts } from './readiness-pdf';
 
 export type ExportKind = 'csv' | 'xlsx' | 'pdf';
 
-export interface ExportInput {
-  entries: readonly PackageEntry[];
-  findings: readonly Finding[];
-  profile: Profile;
-  /** Время проверки, мс от эпохи. */
-  checkedAt: number;
-  timeZone: string;
-}
+export type ExportInput = ReadinessInput;
 
 export interface ExportFile {
   blob: Blob;

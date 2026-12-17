@@ -1,4 +1,4 @@
-// Сбор файлов из выбора файлов, выбора папки и перетаскивания (задача 0.5).
+// Сбор файлов из выбора файлов, выбора папки и перетаскивания.
 // Без DOM-глобалов: браузерные объекты описаны структурно, поэтому обход тестируется в node
 // на поддельных записях. Файлы не читаются — берутся только имя, размер и время изменения.
 
@@ -63,7 +63,7 @@ export type Dropped<F extends FileLike = File> = { entry: EntryLike } | { file: 
 const collator = new Intl.Collator('ru', { numeric: true });
 
 /** Сортирует по пути и убирает повторы пути (остаётся последний). */
-export function uniqueByPath<F extends FileLike>(files: PickedFile<F>[]): PickedFile<F>[] {
+function uniqueByPath<F extends FileLike>(files: PickedFile<F>[]): PickedFile<F>[] {
   const byKey = new Map<string, PickedFile<F>>();
   for (const item of files) {
     byKey.set(keyForPath(item.relativePath), item);
@@ -72,7 +72,7 @@ export function uniqueByPath<F extends FileLike>(files: PickedFile<F>[]): Picked
 }
 
 /** Путь файла из `<input type=file>`: `webkitRelativePath` при выборе папки, иначе имя. */
-export function relativePathOf(file: FileLike): string {
+function relativePathOf(file: FileLike): string {
   return normalizeRelativePath(file.webkitRelativePath || file.name);
 }
 

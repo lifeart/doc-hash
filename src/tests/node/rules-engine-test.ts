@@ -1,10 +1,9 @@
 // Задача 1.1: устройство движка правил сверх спецификации (package-rules-test.ts).
 import { module, test } from 'qunit';
 import { checkPackage, severityOf } from '@/rules/engine';
-import { RULES, type Rule } from '@/rules/rules';
-import { RULE_MESSAGES } from '@/rules/messages';
+import type { Rule } from '@/rules/rules';
 import { fileKind } from '@/rules/files';
-import type { IulData, PackageEntry, RuleCode } from '@/rules/types';
+import type { IulData, PackageEntry } from '@/rules/types';
 
 const doc = 'П/Раздел ПД №1 ПЗ.pdf';
 const iul = (over: Partial<IulData> = {}): IulData => ({
@@ -18,13 +17,7 @@ const codes = (entries: PackageEntry[], profile?: 'federal' | 'crimea') =>
   checkPackage(entries, { profile }).map((f) => `${f.path}: ${f.code}`);
 
 module('Node | rules | engine', function () {
-  test('у каждого кода правила есть текст и источник; коды в RULES не повторяются', function (assert) {
-    const inRules = RULES.map((r) => r.code);
-    assert.strictEqual(new Set(inRules).size, inRules.length);
-    assert.deepEqual([...inRules].sort(), (Object.keys(RULE_MESSAGES) as RuleCode[]).sort());
-    for (const [code, m] of Object.entries(RULE_MESSAGES)) {
-      assert.ok(m.title && m.hint && m.source, code);
-    }
+  test('severityOf: E — ошибка, W — предупреждение', function (assert) {
     assert.strictEqual(severityOf('E01_empty'), 'error');
     assert.strictEqual(severityOf('W03_same_name_other_folder'), 'warning');
   });

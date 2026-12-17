@@ -48,7 +48,7 @@
 
 ## Разработка
 
-GXT (`.gts`), TypeScript strict, Vite 5, Tailwind, QUnit. Менеджер пакетов — pnpm 8 (лок-файл версии 6.0). Electron для работы не нужен.
+GXT (`.gts`), TypeScript strict, Vite 8, Tailwind, QUnit. Менеджер пакетов — pnpm 8 (лок-файл версии 6.0). Electron для работы не нужен.
 
 ```bash
 ELECTRON_SKIP_BINARY_DOWNLOAD=1 npx pnpm@8 install --frozen-lockfile

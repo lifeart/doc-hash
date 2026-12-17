@@ -20,7 +20,7 @@ export class RoleList extends Component<{
   };
 }> {
   get person() {
-    return findPerson(this.args.people ?? [], this.args.user.personId);
+    return findPerson(this.args.people, this.args.user.personId);
   }
   get name() {
     return this.person ? personDisplayName(this.person) : this.args.user.lastName;

@@ -1,4 +1,4 @@
-// Задача 0.5: пути файлов, выбор папки, перетаскивание, PackageEntry. Чистые тесты (node и браузер).
+// Задача 0.5: пути файлов, выбор папки, перетаскивание, PackageEntry.
 import { module, test } from 'qunit';
 import manifest from '@/tests/fixtures/package-manifest.json';
 import type { PackageEntry } from '@/rules/types';
@@ -80,7 +80,7 @@ function treeFromPaths(files: { path: string; size: number; lastModified: number
   return root;
 }
 
-module('Unit | scan | paths', function () {
+module('Node | scan | paths', function () {
   test('normalizeRelativePath приводит путь к виду пакета', function (assert) {
     assert.strictEqual(normalizeRelativePath('a\\b\\c.pdf'), 'a/b/c.pdf');
     assert.strictEqual(normalizeRelativePath('/a//b/./c.pdf'), 'a/b/c.pdf');
@@ -107,7 +107,7 @@ module('Unit | scan | paths', function () {
   });
 });
 
-module('Unit | scan | fromFileList', function () {
+module('Node | scan | fromFileList', function () {
   test('берёт webkitRelativePath, а без него — имя', function (assert) {
     const picked = fromFileList([
       fakeFile('b.pdf', 1, 0, 'Пакет/Корпус 2/b.pdf'),
@@ -141,7 +141,7 @@ module('Unit | scan | fromFileList', function () {
   });
 });
 
-module('Unit | scan | перетаскивание', function () {
+module('Node | scan | перетаскивание', function () {
   test('takeDropped берёт запись, а без неё — файл; не-файлы пропускает', function (assert) {
     const dir = fakeEntry('Пакет', {});
     const loose = fakeFile('a.pdf');
@@ -203,7 +203,7 @@ module('Unit | scan | перетаскивание', function () {
   });
 });
 
-module('Unit | scan | toPackageEntries', function () {
+module('Node | scan | toPackageEntries', function () {
   test('toIsoWithOffset: смещение пояса, секунды без миллисекунд', function (assert) {
     const t = Date.UTC(2026, 11, 9, 9, 0, 0, 999);
     assert.strictEqual(toIsoWithOffset(t), '2026-12-09T12:00:00+03:00');
