@@ -7,11 +7,10 @@ import { createPerson } from '@/people/directory';
 import { decodeImageFile, FacsimileError } from '@/people/decode';
 import { processFacsimile, toFacsimile, type RgbaImage } from '@/people/image';
 import { facsimileSrc } from '@/people/signers';
-import { fitSignature, pxToMm, clampScale, SCALE_DEFAULT } from '@/people/fit';
+import { fitSignature, cssMm, clampScale, SCALE_DEFAULT } from '@/people/fit';
 import { signatureBoxPx } from '@/people/iul-geometry';
 import type { Facsimile, Person } from '@/people/types';
 
-const mm = (px: number) => `${pxToMm(px).toFixed(2)}mm`;
 
 // Карточка человека: ФИО, должность, роль по умолчанию, факсимиле и его размер в ИУЛ.
 export class PersonEditor extends Component<{
@@ -45,19 +44,19 @@ export class PersonEditor extends Component<{
     return signatureBoxPx();
   }
   get boxWidth() {
-    return mm(this.box.width);
+    return cssMm(this.box.width);
   }
   get boxHeight() {
-    return mm(this.box.height);
+    return cssMm(this.box.height);
   }
   get fit() {
     return this.facsimile ? fitSignature(this.facsimile, this.box, { scale: this.scale }) : { width: 0, height: 0 };
   }
   get fitWidth() {
-    return mm(this.fit.width);
+    return cssMm(this.fit.width);
   }
   get fitHeight() {
-    return mm(this.fit.height);
+    return cssMm(this.fit.height);
   }
   get scaleLabel() {
     return `${this.scale} %`;
