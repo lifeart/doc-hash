@@ -5,7 +5,6 @@ import { AlgorithmType } from '@/utils/constants';
 import type { FileDTO } from '@/utils/file-manager';
 import { checkPackage } from '@/rules/engine';
 import { RULE_MESSAGES, ruleSourceText } from '@/rules/messages';
-import { RULES_VERSION } from '@/rules/config';
 import type { Finding, PackageEntry, Profile, Severity } from '@/rules/types';
 import { collectEntries, type CheckSource } from '@/scan/check-input';
 import { signatureOverview } from '@/rules/signature-pairs';
@@ -27,8 +26,6 @@ const FILTERS: { value: Filter; label: string }[] = [
   { value: 'warning', label: t.filter_warnings },
 ];
 
-/** «Версия правил: 15.12.2026» из config.ts. */
-const RULES_VERSION_LABEL = `${t.package_check_rules_version}: ${RULES_VERSION.split('-').reverse().join('.')}`;
 
 const EXPORTS: { kind: ExportKind; label: string }[] = [
   { kind: 'csv', label: t.report_export_csv },
@@ -236,15 +233,8 @@ export class PackageCheck extends Component<{
   <template>
     <div class='p-3'>
       <p class='text-sm text-gray-700' data-test-check-intro>{{t.package_check_intro}}</p>
-      <div class='mt-2 rounded bg-yellow-50 px-3 py-2 text-sm text-yellow-900' data-test-check-disclaimer>
-        <p>{{t.package_check_disclaimer}}</p>
-        <p class='mt-1' data-test-ukep-note>{{t.ukep_note}}</p>
-        <p class='mt-1' data-test-mchd-note>{{t.mchd_note}}</p>
-      </div>
       <details class='mt-2 text-sm text-gray-700' data-test-check-help>
         <summary class='cursor-pointer font-semibold'>{{t.help_title}}</summary>
-        <p class='mt-1'>{{t.help_terms}}</p>
-        <p class='mt-1'>{{t.help_severity}}</p>
         <p class='mt-1'>{{t.help_checked}}</p>
         <p class='mt-1'>{{t.help_not_checked}}</p>
       </details>
@@ -262,8 +252,6 @@ export class PackageCheck extends Component<{
           {{/each}}
         </div>
       </div>
-      <p class='mt-2 text-sm text-gray-500'>{{t.package_check_note}}</p>
-      <p class='mt-1 text-xs text-gray-500' data-test-rules-version>{{RULES_VERSION_LABEL}}</p>
       <button
         type='button'
         data-test-check-package
