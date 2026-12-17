@@ -27,6 +27,15 @@ export function extension(path: string): string {
 export const stem = (path: string): string =>
   baseName(path).includes('.') ? path.slice(0, path.lastIndexOf('.')) : path;
 
+/**
+ * Ключ для сравнения имени без учёта регистра и пробелов: папки остаются как есть,
+ * в имени файла — строчные буквы без пробельных символов.
+ */
+export function looseKey(path: string): string {
+  const dir = path.slice(0, path.lastIndexOf('/') + 1);
+  return dir + baseName(path).toLowerCase().replace(/\s+/gu, '');
+}
+
 /** Корневая папка пакета — первая часть пути; '' для файла без папки. */
 export const packageOf = (path: string): string => (path.includes('/') ? path.slice(0, path.indexOf('/')) : '');
 
