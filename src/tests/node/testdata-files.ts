@@ -7,7 +7,7 @@ const isNode = (): boolean =>
   typeof (globalThis as { process?: { versions?: { node?: string } } }).process?.versions?.node === 'string';
 
 /** Байты файла `testdata/package/<path>`. */
-export async function readTestdata(path: string): Promise<Uint8Array> {
+export async function readTestdata(path: string): Promise<Uint8Array<ArrayBuffer>> {
   if (isNode()) {
     const specifier = 'node:fs';
     const fs = (await import(/* @vite-ignore */ specifier)) as NodeFs;

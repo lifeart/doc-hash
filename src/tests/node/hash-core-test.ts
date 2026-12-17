@@ -2,7 +2,7 @@
 import { module, test } from 'qunit';
 import { hashBlob } from '@/utils/hash-core';
 
-const blob = (s: string | Uint8Array) => new Blob([s]);
+const blob = (s: string | Uint8Array<ArrayBuffer>) => new Blob([s]);
 
 module('Spec | utils | hash-core', function () {
   test('эталонные векторы', async function (assert) {

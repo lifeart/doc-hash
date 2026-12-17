@@ -16,7 +16,7 @@ doc-hash (https://lifeart.github.io/doc-hash/) — бесплатное веб-�
 6. **Русский интерфейс.** Тексты в `src/utils/t.ts`.
 
 ## Стек и команды
-- GXT (`@lifeart/gxt` 0.0.58, компоненты `.gts`), TypeScript strict, Vite 5, Tailwind, hash-wasm, docx, QUnit + qunit-dom.
+- GXT (`@lifeart/gxt` 0.0.58, компоненты `.gts`), TypeScript 5.9 strict, Vite 8, Tailwind 3, hash-wasm, docx 9, QUnit 3 + qunit-dom.
 - Менеджер пакетов — pnpm, лок-файл версии 6.0: используйте `npx pnpm@8`. Electron при установке не нужен: `ELECTRON_SKIP_BINARY_DOWNLOAD=1`.
 
 ```bash
