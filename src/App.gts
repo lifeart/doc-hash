@@ -22,7 +22,7 @@ import {
 import { ObjectUrlHolder } from '@/utils/object-url';
 import { t } from '@/utils/t';
 import {
-  addFilesToDto,
+  addPickedFiles,
   DocumentDTO,
   FileDTO,
   removeFile,
@@ -34,6 +34,7 @@ type HashRun = { epoch: number; controller: AbortController; done: Promise<void>
 
 // Старые версии хранили DOCX как data URL в localStorage — убираем при старте.
 removeLegacyKeys();
+import type { PickedFile } from './scan/collect';
 
 export default class App extends Component {
   epoch = 0;
@@ -90,8 +91,8 @@ export default class App extends Component {
     this.users = [...this.users, user];
     write('users', this.users);
   };
-  onFileSelect = (fileList: FileList) => {
-    this.models = addFilesToDto(fileList);
+  onFileSelect = (files: PickedFile[]) => {
+    this.models = addPickedFiles(files);
   };
 
   get isFormInvalid() {
@@ -343,7 +344,7 @@ export default class App extends Component {
           {{#each this.models as |file|}}
             <Panel
               class='mt-4'
-              @title={{file.fileName}}
+              @title={{file.relativePath}}
               @onRemove={{fn this.onRemoveFile file}}
             />
           {{/each}}
