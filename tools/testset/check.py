@@ -11,6 +11,8 @@ SKIP = {'expected.json', 'test-signer-cert.pem'}
 SECTION = re.compile(r'(раздел|подраздел)\s*ПД\s*№\s*\d', re.I)
 PLACEHOLDER = re.compile(r'(удал[её]н|аннулирован)', re.I)
 MB80 = 80 * 1024 * 1024
+FRAGMENT = re.compile(r'фрагмент\s*№?\s*(\d+)', re.I)
+IUL_LIKE = re.compile(r'(^|[^А-ЯЁа-яё])И?УЛ([^А-ЯЁа-яё]|$)')  # «ИУЛ»/«УЛ» словом, заглавными
 
 def crc(p):
     c = 0
@@ -39,6 +41,13 @@ is_sig = lambda f: f.lower().endswith(SIG_EXT)
 is_iul = lambda f: '.ИУЛ.' in os.path.basename(f) and not is_sig(f)
 def stem(f):  # имя без расширения: «Раздел ... .pdf» -> «Раздел ...»
     return f[:f.rfind('.')] if '.' in os.path.basename(f) else f
+def iul_unnamed(f):  # похоже на УЛ, но без «.ИУЛ.» в имени
+    n = os.path.basename(f)
+    return not is_sig(f) and not is_iul(f) and bool(IUL_LIKE.search(stem(n)) or 'удостоверяющ' in n.lower())
+def fragment(f):  # (документ с номером, заменённым на #; номер) или None
+    n = os.path.basename(f); m = FRAGMENT.search(n)
+    return ((os.path.dirname(f) + '/' + n[:m.start()] + 'фрагмент #' + n[m.end():]).lower(), int(m.group(1))) if m else None
+fragments = {fragment(f) for f in files if not is_sig(f) and fragment(f)}
 
 by_name = {}  # одинаковые имена ищем внутри одного пакета (папка верхнего уровня)
 pkg = lambda f: f.split(os.sep)[0] if os.sep in f else ''
@@ -61,8 +70,11 @@ for f in files:
     if placeholder: continue
     if not any(f + e in fileset or stem(f) + e in fileset for e in SIG_EXT): hit(f, 'E06_signature_missing')
     if size > MB80 and 'фрагмент' not in name.lower(): hit(f, 'E09_over_80mb')
-    if ext == 'pdf' and not is_iul(f) and size and not has_text(p): hit(f, 'E03_no_text_layer')
-    if is_iul(f): continue
+    if ext == 'pdf' and not is_iul(f) and not iul_unnamed(f) and size and not has_text(p): hit(f, 'E03_no_text_layer')
+    if iul_unnamed(f): hit(f, 'W05_iul_not_named')
+    if is_iul(f) or iul_unnamed(f): continue
+    fr = fragment(f)
+    if fr and fr[1] > 1 and (fr[0], fr[1] - 1) not in fragments: hit(f, 'W04_fragment_gap')
     jp = os.path.join(ROOT, stem(f) + '.ИУЛ.json')
     if not os.path.exists(jp):
         if ext != 'json': hit(f, 'E10_iul_missing')

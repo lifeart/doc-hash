@@ -1,6 +1,6 @@
 // Индекс пакета, который правила используют вместо перебора всех файлов.
 import type { PackageEntry, Profile, RuleOptions } from './types';
-import { baseName, isIul, isSignature, packageOf, stem } from './files';
+import { baseName, fragmentOf, isIul, isSignature, packageOf, stem } from './files';
 
 export interface RuleContext {
   profile: Profile;
@@ -14,6 +14,8 @@ export interface RuleContext {
   sameNameCount(path: string): number;
   /** Есть ли файл УЛ `<путь без расширения>.ИУЛ.*` для документа. */
   hasIulFile(documentPath: string): boolean;
+  /** Есть ли не-подпись — фрагмент `n` того же документа (fragmentOf). */
+  hasFragment(key: string, n: number): boolean;
 }
 
 export function createContext(entries: PackageEntry[], options: RuleOptions = {}): RuleContext {
@@ -21,6 +23,7 @@ export function createContext(entries: PackageEntry[], options: RuleOptions = {}
   const targetPrefixes = new Set<string>();
   const iulStems = new Set<string>();
   const names = new Map<string, number>();
+  const fragments = new Set<string>();
   const nameKey = (path: string) => `${packageOf(path)}\u0000${baseName(path)}`;
 
   for (const { path } of entries) {
@@ -32,6 +35,8 @@ export function createContext(entries: PackageEntry[], options: RuleOptions = {}
     }
     if (isIul(path)) iulStems.add(stem(path));
     names.set(nameKey(path), (names.get(nameKey(path)) ?? 0) + 1);
+    const fragment = fragmentOf(path);
+    if (fragment) fragments.add(`${fragment.key}\u0000${fragment.n}`);
   }
 
   return {
@@ -41,5 +46,6 @@ export function createContext(entries: PackageEntry[], options: RuleOptions = {}
     hasSignatureTarget: (prefix) => paths.has(prefix) || targetPrefixes.has(prefix),
     sameNameCount: (path) => names.get(nameKey(path)) ?? 0,
     hasIulFile: (documentPath) => iulStems.has(`${stem(documentPath)}.ИУЛ`),
+    hasFragment: (key, n) => fragments.has(`${key}\u0000${n}`),
   };
 }

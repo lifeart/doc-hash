@@ -5,6 +5,7 @@ import { AlgorithmType } from '@/utils/constants';
 import type { FileDTO } from '@/utils/file-manager';
 import { checkPackage } from '@/rules/engine';
 import { RULE_MESSAGES } from '@/rules/messages';
+import { RULES_VERSION } from '@/rules/config';
 import type { Finding, PackageEntry, Profile, Severity } from '@/rules/types';
 import { collectEntries, type CheckSource } from '@/scan/check-input';
 import { currentTimeZone } from '@/utils/time-zone';
@@ -21,6 +22,9 @@ const FILTERS: { value: Filter; label: string }[] = [
   { value: 'error', label: t.filter_errors },
   { value: 'warning', label: t.filter_warnings },
 ];
+
+/** «Версия правил: 15.12.2026» из config.ts. */
+const RULES_VERSION_LABEL = `${t.package_check_rules_version}: ${RULES_VERSION.split('-').reverse().join('.')}`;
 
 const isProfile = (value: string): value is Profile => PROFILES.some((p) => p.value === value);
 
@@ -144,6 +148,7 @@ export class PackageCheck extends Component<{
         </div>
       </div>
       <p class='mt-2 text-sm text-gray-500'>{{t.package_check_note}}</p>
+      <p class='mt-1 text-xs text-gray-500' data-test-rules-version>{{RULES_VERSION_LABEL}}</p>
       <button
         type='button'
         data-test-check-package
