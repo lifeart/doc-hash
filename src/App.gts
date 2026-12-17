@@ -40,12 +40,12 @@ import {
 } from './utils/file-manager';
 import { Progress } from './utils/progress';
 import { getHashPool, isAbortError } from './workers/hash-pool';
+import type { PickedFile } from './scan/collect';
 
 type HashRun = { epoch: number; controller: AbortController; done: Promise<void> };
 
 // Старые версии хранили DOCX как data URL в localStorage — убираем при старте.
 removeLegacyKeys();
-import type { PickedFile } from './scan/collect';
 
 /** Выбор алгоритмов; старый формат `algo` (одно имя) переписывается в JSON-массив. */
 function readSelectedAlgos(): AlgorithmType[] {
@@ -76,12 +76,11 @@ export default class App extends Component {
   peopleLoaded = false;
   peopleLoad = this.loadPeople();
   async loadPeople() {
-    if (!isStorageAvailable()) {
-      this.peopleWarning = t.people_storage_unavailable;
-      this.peopleLoaded = true;
-      return;
-    }
     try {
+      if (!isStorageAvailable()) {
+        this.peopleWarning = t.people_storage_unavailable;
+        return;
+      }
       const stored = await loadPeople();
       // Правки, сделанные до окончания чтения, не теряем.
       const early = this.people.filter((p) => !stored.some((s) => s.id === p.id));
@@ -194,7 +193,6 @@ export default class App extends Component {
     this.fileLink = this.documentUrl.set(blob);
   };
   onPrint = () => {
-    // create new window and render Print component to it
     const win = window.open('', 'printwindow');
     if (!win) return;
     win.document.title = t.iul;
@@ -210,7 +208,6 @@ export default class App extends Component {
       }) as any,
       win.document.body,
     );
-    // win.document.write(printLink);
     win.document.body.addEventListener('click', () => {
       win.print();
       win.close();
@@ -347,9 +344,8 @@ export default class App extends Component {
   effects = [
     effect(() => {
       const { isFormInvalid } = this;
-      // Смена регистра CRC32 меняет только текст листа — пересобрать DOCX.
+      // Регистр CRC32, подписанты и справочник меняют лист — пересобрать DOCX.
       void this.crc32Case;
-      // Подписанты (даты, факсимиле) и справочник тоже меняют лист.
       void this.users;
       void this.people;
       Promise.resolve().then(() => {
@@ -484,8 +480,6 @@ export default class App extends Component {
                   class='bg-yellow-500 h-2.5 rounded-full'
                   style.width={{this.progressWidth}}
                 ></div>
-              </div>
-              <div>
               </div>
             {{else}}
               <button

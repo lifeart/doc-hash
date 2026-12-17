@@ -35,9 +35,6 @@ export class PersonEditor extends Component<{
   @tracked error = '';
   @tracked showRequired = false;
 
-  get isNew() {
-    return this.args.person === null;
-  }
   get hasFacsimile() {
     return this.facsimile !== null;
   }

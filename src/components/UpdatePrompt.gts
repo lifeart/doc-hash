@@ -2,7 +2,7 @@ import { Component } from '@lifeart/gxt';
 import { t } from '@/utils/t';
 import type { PwaState } from '@/pwa/state';
 
-// Подсказка «доступна новая версия» и «готово к работе без сети» (задача 0.6).
+// Подсказка «доступна новая версия» и «готово к работе без сети».
 export class UpdatePrompt extends Component<{
   Args: { state: PwaState };
 }> {

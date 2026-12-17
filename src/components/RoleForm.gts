@@ -127,7 +127,6 @@ export class RoleForm extends Component<{
         <div class='px-4 text-sm text-gray-500'>{{t.signers_quick}}</div>
       {{/if}}
 
-      {{! ROLE LIST }}
       <div class='py-2'>
         <form class='flex flex-wrap justify-between' {{on 'submit' this.onAdd}}>
           <div class='w-full md:w-2/5 px-4 mb-4 md:mb-0'>

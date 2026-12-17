@@ -71,7 +71,7 @@ export class PackageCheck extends Component<{
   @tracked orphanSignatures: string[] = [];
   /** Пути, отмеченные пользователем как сканы с бумажного оригинала: E03 для них не проверяется. */
   @tracked scanned: string[] = [];
-  /** Какой файл выгрузки сейчас готовится (задача 1.5). */
+  /** Какой файл выгрузки сейчас готовится. */
   @tracked exporting: ExportKind | null = null;
   @tracked exportError = '';
   checkedFiles: FileDTO[] | null = null;
