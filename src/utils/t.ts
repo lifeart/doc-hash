@@ -70,6 +70,7 @@ export const t = {
   package_check: 'Проверка пакета',
   package_check_run: 'Проверить пакет',
   package_check_running: 'Проверяем…',
+  package_check_failed: 'Не удалось проверить пакет',
   package_check_profile: 'Требования',
   profile_federal: 'Общие',
   profile_crimea: 'Экспертиза Крыма',
