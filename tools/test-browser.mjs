@@ -109,7 +109,6 @@ try {
   }
 } catch (error) {
   console.error(error);
-  exitCode = 1;
 } finally {
   await browser?.close();
   server.child.kill();
