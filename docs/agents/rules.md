@@ -3,7 +3,9 @@
 Контракт движка: `checkPackage(entries: PackageEntry[], options?: RuleOptions): Finding[]` (`src/rules/`). Типы — в `docs/agents/reference/src/rules/types.ts` комплекта. Эталон поведения — `tools/testset/check.py` и `src/tests/fixtures/expected.json`; спецификация — `src/tests/node/package-rules-test.ts` (перенесена из `spec/` в задаче 1.1).
 
 ## Входные факты
-`PackageEntry`: `path` (относительный, с `/`, первая часть — корень пакета), `size`, `mtime` (ISO со смещением), `crc32` (8 hex заглавными или null), `hasTextLayer` (bool или null), `iul` (данные УЛ или null).
+`PackageEntry`: `path` (относительный, с `/`, первая часть — корень пакета), `size`, `mtime` (ISO со смещением), `crc32` (8 hex заглавными или null), `hasTextLayer` (bool или null), `iul` (данные УЛ или null). Необязательные (задача 1.3): `pageCount`, `hasBookmarks` — из PDF, `scannedOriginal` — отметка пользователя «скан с бумажного оригинала».
+
+Текстовый слой (`src/scan/pdf-facts.ts`, pdfjs в воркере): первые 3 страницы, ≥ 20 непробельных символов — как `pdftotext -l 3` в эталоне. Испорченный PDF — `false`, как у эталона; пароль или ошибка чтения — `null` (правило не срабатывает).
 
 ## Классы файлов
 - **Подпись:** расширение `.sig`, `.p7s`, `.sgn`, `.sign` (без учета регистра).
@@ -27,7 +29,8 @@
 | W03_same_name_other_folder | то же имя файла в другой папке того же пакета | warning | doc-hash: ключ файла без пути; путаница при загрузке |
 | E06_signature_missing | нет ни `имя.ext.sig`, ни `имя.sig` (и других расширений подписи) | error | ГрК ч. 5.3 ст. 49; crimea «правила загрузки» |
 | E09_over_80mb | размер > 80 × 1024 × 1024 и в имени нет «Фрагмент» | error | 783/пр |
-| E03_no_text_layer | PDF документа (не УЛ), размер > 0, `hasTextLayer === false` | error | 783/пр: текст ищется и копируется |
+| E03_no_text_layer | PDF документа (не УЛ), размер > 0, `hasTextLayer === false` и файл не отмечен как скан с бумажного оригинала (`scannedOriginal`) | error | 783/пр: текст ищется и копируется |
+| W06_no_bookmarks | PDF документа (не УЛ), страниц больше одной, закладок нет (`hasBookmarks === false`) | warning | 783/пр: оглавление и закладки (порог «больше одной страницы» — наш, в норме его нет) |
 | E10_iul_missing | у документа нет файла `<имя без расширения>.ИУЛ.*` и нет данных УЛ | error | ГОСТ Р 21.101; ge74 |
 | E05_checksum_mismatch | сумма в УЛ не совпадает с CRC32 файла | error | ГОСТ Р 21.101-2026 форма 15, minexpert «неверная хэш-сумма» |
 | W02_crc_leading_zero_dropped | сумма в УЛ короче 8 знаков и совпадает после дописывания нулей | warning | частая ошибка ручного ввода |

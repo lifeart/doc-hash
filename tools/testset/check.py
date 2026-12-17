@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Эталонная проверка пакета ПД для этапа 1 doc-hash. Нужен pdftotext (poppler).
+"""Эталонная проверка пакета ПД для этапа 1 doc-hash. Нужны pdftotext, pdfinfo, pdftohtml (poppler).
 Запуск: python3 check.py PACKAGE_DIR [--profile=crimea] [--expect=expected.json]
 Правила — из требований приказа 783/пр, ГОСТ Р 21.101-2026 и типичных замечаний экспертиз при приеме."""
 import os, re, sys, json, zlib, subprocess, datetime as dt
@@ -22,6 +22,13 @@ def crc(p):
 def has_text(p):
     r = subprocess.run(['pdftotext', '-l', '3', p, '-'], capture_output=True)
     return len(re.sub(rb'\s', b'', r.stdout)) >= 20
+def pdf_pages(p):
+    r = subprocess.run(['pdfinfo', p], capture_output=True, text=True)
+    m = re.search(r'^Pages:\s*(\d+)', r.stdout, re.M)
+    return int(m.group(1)) if m else 0
+def has_bookmarks(p):  # закладки (outline) есть в XML-выводе pdftohtml
+    r = subprocess.run(['pdftohtml', '-xml', '-stdout', '-i', '-q', p], capture_output=True)
+    return b'<outline' in r.stdout
 def parse_date(s):
     s = s.strip()
     for f in ('%d.%m.%Y %H:%M:%S', '%d.%m.%Y %H:%M', '%d.%m.%Y'):
@@ -83,6 +90,7 @@ for f in files:
     if f not in sig_bases and stem(f) not in sig_bases: hit(f, 'E06_signature_missing')
     if size > MB80 and 'фрагмент' not in name.lower(): hit(f, 'E09_over_80mb')
     if ext == 'pdf' and not is_iul(f) and not iul_unnamed(f) and size and not has_text(p): hit(f, 'E03_no_text_layer')
+    if ext == 'pdf' and not is_iul(f) and not iul_unnamed(f) and size and pdf_pages(p) > 1 and not has_bookmarks(p): hit(f, 'W06_no_bookmarks')
     if iul_unnamed(f): hit(f, 'W05_iul_not_named')
     if is_iul(f) or iul_unnamed(f): continue
     fr = fragment(f)

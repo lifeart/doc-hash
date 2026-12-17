@@ -6,6 +6,8 @@ import { VitePWA } from "vite-plugin-pwa";
 // CSP для приложения (задача 0.6). Только в продакшен-сборке и только в
 // index.html: dev-сервер (HMR, ember-inspector) и tests.html живут без неё.
 // 'wasm-unsafe-eval' нужен hash-wasm, blob: в worker-src — на будущее для воркеров из Blob.
+// pdfjs (1.3) укладывается в эти правила: модульный воркер со своего адреса ('self'), без eval,
+// данные PDF читаются из File по кускам, а не fetch'ем (connect-src 'self' хватает).
 const CSP = [
   "default-src 'self'",
   "connect-src 'self'",
@@ -55,8 +57,8 @@ export default defineConfig(({ mode }) => ({
       devOptions: { enabled: false },
       workbox: {
         // Всё, что нужно приложению без сети: html, js (в т.ч. hash.worker
-        // с hash-wasm внутри), css, иконки, манифест, шрифты и .wasm, если появятся.
-        globPatterns: ["**/*.{html,js,css,wasm,woff,woff2,png,svg,ico,webmanifest}"],
+        // с hash-wasm внутри), mjs (воркер pdfjs, 1.3), css, иконки, манифест, шрифты и .wasm, если появятся.
+        globPatterns: ["**/*.{html,js,mjs,css,wasm,woff,woff2,png,svg,ico,webmanifest}"],
         // Тестовая страница и её бандл в кэш приложения не нужны.
         globIgnores: ["**/tests.html", "**/assets/tests-*"],
         navigateFallback: "index.html",

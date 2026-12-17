@@ -29,6 +29,12 @@ export interface PackageEntry {
   virtual?: boolean;
   /** Только у файла подписи, если его удалось прочитать: что записано внутри (задача 1.4). */
   signature?: SignatureInfo;
+  /** Число страниц PDF; нет или null — не PDF или не проверяли (задача 1.3). */
+  pageCount?: number | null;
+  /** Есть ли в PDF закладки (оглавление); нет или null — не проверяли (задача 1.3). */
+  hasBookmarks?: boolean | null;
+  /** Пользователь отметил файл как скан с бумажного оригинала: E03 не применяется (задача 1.3). */
+  scannedOriginal?: boolean;
 }
 
 /** Алгоритм по OID; `gost` — отечественный (OID в ветке 1.2.643). */
@@ -87,7 +93,9 @@ export type RuleCode =
   | 'W04_fragment_gap'
   | 'W05_iul_not_named'
   // задача 1.4: подписи
-  | 'W07_signature_name_mismatch';
+  | 'W07_signature_name_mismatch'
+  // 1.3: PDF
+  | 'W06_no_bookmarks';
 
 export interface Finding {
   path: string;
