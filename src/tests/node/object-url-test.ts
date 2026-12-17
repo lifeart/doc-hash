@@ -1,4 +1,4 @@
-// Чистый тест (node и браузер): blob:-ссылка на готовый документ.
+// blob:-ссылка на готовый документ.
 import { module, test } from 'qunit';
 import { ObjectUrlHolder, type ObjectUrlApi } from '@/utils/object-url';
 

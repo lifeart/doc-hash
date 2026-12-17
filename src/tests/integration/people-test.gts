@@ -1,18 +1,15 @@
 // Справочник в ИУЛ: выбор человека из справочника и факсимиле в предпросмотре печати.
-// Только браузер (tests.html, CI); в песочнице без Chromium не запускался.
 import { module, test } from 'qunit';
 import { render, rerender } from '@lifeart/gxt/test-utils';
 import { RoleForm } from '@/components/RoleForm';
 import { Print } from '@/components/Print';
 import { createPerson } from '@/people/directory';
-import { encodePng } from '@/people/png';
+import { toFacsimile } from '@/people/image';
+import { blank } from '@/tests/node/people-helpers';
 import type { User } from '@/utils/constants';
 import type { DocumentDTO } from '@/utils/file-manager';
 
-const facsimile = () => {
-  const data = new Uint8Array(30 * 10 * 4).fill(255);
-  return { png: encodePng(data, 30, 10), width: 30, height: 10 };
-};
+const facsimile = () => toFacsimile(blank(30, 10));
 
 module('Integration | components | справочник подписантов', function () {
   test('в выборе только активные; у подписанта с факсимиле есть галочка', async function (assert) {

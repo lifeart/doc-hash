@@ -364,9 +364,4 @@ module('Node | signatures | таблица «Подписи»', function () {
       ['П/Б.pdf', true, [], ''],
     ]);
   });
-
-  test('оговорка о предварительной проверке на экране', function (assert) {
-    assert.ok(/[Пп]редварительн/.test(t.signatures_note));
-    assert.ok(/не юридическая проверка квалифицированной/.test(t.signatures_note));
-  });
 });

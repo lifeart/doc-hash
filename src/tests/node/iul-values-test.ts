@@ -1,9 +1,9 @@
-// Задача 1.1/1.3 (перенесено из spec/). Разбор значений, как их пишут в реальных ИУЛ.
+// Задача 1.1/1.3: разбор значений, как их пишут в реальных ИУЛ.
 import { module, test } from 'qunit';
 import { parseSize, parseChangedAt, parseSignDate } from '@/utils/iul-values';
 import samples from '@/tests/fixtures/real-samples.json';
 
-module('Spec | utils | iul-values', function () {
+module('Node | utils | iul-values', function () {
   test('размер с пробелами-разделителями', function (assert) {
     for (const [raw, value] of Object.entries(samples.parser_expectations.size)) {
       assert.strictEqual(parseSize(raw), value, raw);

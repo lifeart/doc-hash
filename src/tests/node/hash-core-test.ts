@@ -4,7 +4,7 @@ import { hashBlob } from '@/utils/hash-core';
 
 const blob = (s: string | Uint8Array<ArrayBuffer>) => new Blob([s]);
 
-module('Spec | utils | hash-core', function () {
+module('Node | utils | hash-core', function () {
   test('эталонные векторы', async function (assert) {
     const r = await hashBlob(blob('123456789'), ['crc32', 'md5', 'sha1', 'sha256']);
     assert.strictEqual(r.crc32, 'cbf43926');

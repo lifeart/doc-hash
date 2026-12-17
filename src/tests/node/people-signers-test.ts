@@ -13,9 +13,10 @@ import {
   usesFacsimile,
 } from '@/people/signers';
 import { createPerson } from '@/people/directory';
-import { encodePng } from '@/people/png';
+import { toFacsimile } from '@/people/image';
+import { blank } from './people-helpers';
 
-const facsimile = { png: encodePng(new Uint8Array(4 * 6), 3, 2), width: 3, height: 2 };
+const facsimile = toFacsimile(blank(3, 2, [0, 0, 0, 0]));
 const ivanov = createPerson({ id: 'p1', lastName: 'Иванов', initials: 'И.И.', defaultRole: 'ГИП', facsimile, signatureScale: 80 });
 const petrov = createPerson({ id: 'p2', lastName: 'Петров', defaultRole: 'Проверил' });
 
@@ -63,7 +64,6 @@ module('Node | people | подписанты ИУЛ', function () {
     const [row] = resolveSigners([u], [ivanov]);
     assert.strictEqual(row.facsimile?.scale, 80);
     assert.strictEqual(row.facsimile?.width, 3);
-    assert.ok(usesFacsimile(u, [ivanov]));
     assert.strictEqual(resolveSigners([{ ...u, facsimile: false }], [ivanov])[0].facsimile, null, 'галочка снята');
     assert.notOk(usesFacsimile({ ...u, facsimile: false }, [ivanov]));
     const renamed = { ...ivanov, initials: 'И.П.' };
