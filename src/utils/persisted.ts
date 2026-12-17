@@ -2,7 +2,7 @@ import { DocumentField } from "./constants";
 
 const storageKey = `doc-hash-persisted`;
 
-type StorageKey = 'objectName' | 'fileHash' | 'algo' | 'crc32Case' | 'timeZone' | 'designation' | 'documentName' | 'version' | 'lastChangeNumber' | 'users' | DocumentField;
+type StorageKey = 'objectName' | 'fileHash' | 'algo' | 'crc32Case' | 'timeZone' | 'designation' | 'documentName' | 'version' | 'lastChangeNumber' | 'users' | 'checkProfile' | DocumentField;
 
 // Ключи, которые писали старые версии и которые больше не нужны.
 // `fileLink` хранил готовый DOCX как data URL (до задачи 0.2).

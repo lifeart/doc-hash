@@ -1,0 +1,45 @@
+// Индекс пакета, который правила используют вместо перебора всех файлов.
+import type { PackageEntry, Profile, RuleOptions } from './types';
+import { baseName, isIul, isSignature, packageOf, stem } from './files';
+
+export interface RuleContext {
+  profile: Profile;
+  /** Часовой пояс для даты изменения файла. */
+  timeZone: string;
+  /** Есть ли в пакете файл с таким путём. */
+  has(path: string): boolean;
+  /** Есть ли не-подпись `prefix` или `prefix.*` (цель подписи `prefix.sig`). */
+  hasSignatureTarget(prefix: string): boolean;
+  /** Сколько не-подписей с этим именем в том же пакете (корневой папке). */
+  sameNameCount(path: string): number;
+  /** Есть ли файл УЛ `<путь без расширения>.ИУЛ.*` для документа. */
+  hasIulFile(documentPath: string): boolean;
+}
+
+export function createContext(entries: PackageEntry[], options: RuleOptions = {}): RuleContext {
+  const paths = new Set<string>();
+  const targetPrefixes = new Set<string>();
+  const iulStems = new Set<string>();
+  const names = new Map<string, number>();
+  const nameKey = (path: string) => `${packageOf(path)}\u0000${baseName(path)}`;
+
+  for (const { path } of entries) {
+    paths.add(path);
+    if (isSignature(path)) continue;
+    // `x.startsWith(prefix + '.')` для всех префиксов сразу: части пути до каждой точки.
+    for (let i = path.indexOf('.'); i !== -1; i = path.indexOf('.', i + 1)) {
+      targetPrefixes.add(path.slice(0, i));
+    }
+    if (isIul(path)) iulStems.add(stem(path));
+    names.set(nameKey(path), (names.get(nameKey(path)) ?? 0) + 1);
+  }
+
+  return {
+    profile: options.profile ?? 'federal',
+    timeZone: options.timeZone ?? 'Europe/Moscow',
+    has: (path) => paths.has(path),
+    hasSignatureTarget: (prefix) => paths.has(prefix) || targetPrefixes.has(prefix),
+    sameNameCount: (path) => names.get(nameKey(path)) ?? 0,
+    hasIulFile: (documentPath) => iulStems.has(`${stem(documentPath)}.ИУЛ`),
+  };
+}

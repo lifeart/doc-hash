@@ -40,8 +40,12 @@ export function parseChangedAt(input: string): string | null {
   return `${date}T${pad(+time[1])}:${time[2]}:${time[3] ?? '00'}`;
 }
 
-/** Дата подписи «dd.mm.yyyy» → 'YYYY-MM-DD'. */
+/**
+ * Дата подписи → 'YYYY-MM-DD'. Те же форматы, что у `parseChangedAt`:
+ * «16.03.2022», «16.03.2022 10:00», «16.03.2022 10:00:15», «6 июля 2022 г.»;
+ * время, если указано, отбрасывается (E04 сравнивает по календарному дню).
+ */
 export function parseSignDate(input: string): string | null {
   const v = parseChangedAt(input);
-  return v && v.length === 10 ? v : null;
+  return v ? v.slice(0, 10) : null;
 }

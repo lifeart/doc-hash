@@ -1,4 +1,4 @@
-// Задача 1.1/1.3. Разбор значений, как их пишут в реальных ИУЛ.
+// Задача 1.1/1.3 (перенесено из spec/). Разбор значений, как их пишут в реальных ИУЛ.
 import { module, test } from 'qunit';
 import { parseSize, parseChangedAt, parseSignDate } from '@/utils/iul-values';
 import samples from '@/tests/fixtures/real-samples.json';
@@ -19,6 +19,18 @@ module('Spec | utils | iul-values', function () {
     assert.strictEqual(parseChangedAt('19 октября 2021 г., 16:18:14'), '2021-10-19T16:18:14');
     assert.strictEqual(parseChangedAt('31.02'), null);
     assert.strictEqual(parseChangedAt('вчера'), null);
+  });
+
+  test('дата подписи: с временем и без, время отбрасывается', function (assert) {
+    assert.strictEqual(parseSignDate('16.03.2022'), '2022-03-16');
+    assert.strictEqual(parseSignDate('16.03.2022 10:00'), '2022-03-16');
+    assert.strictEqual(parseSignDate('16.03.2022 10:00:15'), '2022-03-16');
+    assert.strictEqual(parseSignDate(' 6.3.2022  9:05 '), '2022-03-06');
+    assert.strictEqual(parseSignDate('6 июля 2022 г.'), '2022-07-06');
+    assert.strictEqual(parseSignDate('6 июля 2022 г., 16:52:29'), '2022-07-06');
+    assert.strictEqual(parseSignDate('16.03.2022 10'), null);
+    assert.strictEqual(parseSignDate('16.03.2022 полдень'), null);
+    assert.strictEqual(parseSignDate(''), null);
   });
 
   test('каждая дата из реальных ИУЛ разбирается', function (assert) {

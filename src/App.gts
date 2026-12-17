@@ -6,6 +6,7 @@ import { FileForm } from './components/FileForm';
 import { DocumentForm } from './components/DocumentForm';
 import { Print } from '@/components/Print';
 import { Panel } from '@/components/Panel';
+import { PackageCheck } from '@/components/PackageCheck';
 import {
   AlgorithmType,
   parseAlgoSelection,
@@ -346,6 +347,10 @@ export default class App extends Component {
               @onRemove={{fn this.onRemoveFile file}}
             />
           {{/each}}
+
+          <Panel @title={{t.package_check}} class='mt-4'>
+            <PackageCheck @files={{this.models}} />
+          </Panel>
 
           <Panel @title={{t.project_roles}} class='mt-4'>
             <RoleForm
