@@ -38,6 +38,7 @@ npx qunit --require tsx 'spec/*-test.ts'   # спецификации, пока 
 | `src/utils/persisted.ts` | localStorage с префиксом `doc-hash-persisted/` | Ошибки записи глотаются |
 | `src/utils/progress.ts` | Прогресс в кусках | Файл < 64 МБ считается одним куском |
 | `src/utils/document-creator.ts` | DOCX ИУЛ через `docx` | — |
+| `src/report/` | Выгрузка результатов проверки (1.5): перечень для заключения в CSV/XLSX (`register.ts`, `csv.ts`, `xlsx.ts` на `fflate`), отчёт о готовности в PDF (`readiness*.ts`, свой писатель `pdf/` со встроенным DejaVu Sans из `fonts/`). `export.ts` грузится лениво | Шрифт урезан до латиницы и кириллицы: другие символы в PDF станут «?» |
 | `src/utils/document-patcher.ts`, `public/template_1.docx` | Не используются | — |
 | `src/components/*.gts` | Формы, список ролей, печать | `FileForm` — только `<input type=file multiple>`, без папок и drag-and-drop |
 | `src/web-component.ts` | `<doc-hash>` веб-компонент | — |
