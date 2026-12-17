@@ -3,6 +3,8 @@
 Все данные вымышленные. Запуск: python3 gen.py OUT_DIR [--big]"""
 import os, sys, json, zlib, hashlib, subprocess, shutil, tempfile, datetime as dt
 from PIL import Image, ImageDraw
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from minipdf import leading_zero_crc_pdf
 
 OUT = os.path.abspath(sys.argv[1]); BIG = '--big' in sys.argv
 MSK = dt.timezone(dt.timedelta(hours=3))
@@ -100,7 +102,7 @@ p = doc(os.path.join(A, 'Раздел ПД №7 Удалён.pdf'), '-', '-', '0
 # ---------- Пакет 2: по одной ошибке на файл ----------
 B = os.path.join(OUT, '02-пакет с ошибками')
 p = doc(os.path.join(B, 'Раздел ПД №4 КР ТСТ-01-КР.pdf'), 'ТСТ-01-КР', 'Раздел 4', '09.12.2026 12:00:00', kind='empty')
-sign(p); exp(p, ['E01_empty', 'E10_iul_missing'])
+sign(p); exp(p, ['E01_empty', 'W08_iul_missing'])
 p, ip = full(os.path.join(B, 'Том 5 ИОС.pdf'), 'ТСТ-01-ИОС', 'Том 5'); exp(p, ['E02_no_section_in_name']); exp(ip, ['E02_no_section_in_name'])
 p, ip = full(os.path.join(B, 'Раздел ПД №6 ПОС ТСТ-01-ПОС.pdf'), 'ТСТ-01-ПОС', 'Раздел 6. Проект организации строительства', kind='scan')
 exp(p, ['E03_no_text_layer']); exp(ip, [])
@@ -116,19 +118,18 @@ exp(op, ['E07_orphan_signature'])
 rp = os.path.join(B, 'Раздел ПД №10 ТБЭ  ТСТ-01-тбэ.pdf.sig'); open(rp, 'wb').write(open(ip + '.sig', 'rb').read())
 exp(rp, ['E07_orphan_signature', 'W07_signature_name_mismatch'])
 p = doc(os.path.join(B, 'Раздел ПД №13 ИЛО ТСТ-01-ИЛО.rar'), '-', '-', '09.12.2026 12:00:00', kind='raw', raw=b'Rar!\x1a\x07\x00' + b'\0' * 64)
-sign(p); exp(p, ['E08_extension_not_allowed', 'E10_iul_missing'])
+sign(p); exp(p, ['E08_extension_not_allowed', 'W08_iul_missing'])
 for sub in ('Корпус 1', 'Корпус 2'):
     p, ip = full(os.path.join(B, sub, 'Раздел ПД №3 АР ТСТ-01-АР.pdf'), f'ТСТ-01-АР-{sub[-1]}', f'Раздел 3, {sub}')
     exp(p, ['W03_same_name_other_folder']); exp(ip, ['W03_same_name_other_folder'])
 p, ip = full(os.path.join(B, 'Раздел ПД №14 ТХ Технологические решения ТСТ-01-ТХ.pdf'), 'ТСТ-01-ТХ', 'Раздел 14')
 exp(p, []); exp(ip, [])  # длинные имена: см. профиль crimea в check.py
-# файл, чья CRC32 начинается с нуля; в ИУЛ записана без ведущего нуля (7 знаков)
-for i in range(100000):
-    raw = b'%PDF-1.4\n% test ' + str(i).encode() + b'\n%%EOF\n'
-    if zlib.crc32(raw) < 0x10000000: break
+# файл с текстовым слоем, чья CRC32 начинается с нуля; в ИУЛ записана без ведущего нуля (7 знаков)
+raw = leading_zero_crc_pdf(['Section 15. Energy efficiency (test document, fictional)', 'Designation: TST-01-EE',
+                            'Item 1. Text for the text layer check.'])
 p = doc(os.path.join(B, 'Раздел ПД №15 ЭЭ ТСТ-01-ЭЭ.pdf'), '-', '-', '09.12.2026 12:00:00', kind='raw', raw=raw)
 sign(p); ip = iul(p, 'ТСТ-01-ЭЭ', 'Раздел 15', '10.12.2026', crc_written=f'{zlib.crc32(raw):X}'); sign(ip)
-exp(p, ['E03_no_text_layer', 'W02_crc_leading_zero_dropped']); exp(ip, [])
+exp(p, ['W02_crc_leading_zero_dropped']); exp(ip, [])
 # фрагменты: пропуск номера («Фрагмент 1» и «Фрагмент 3») и «Фрагмент 2» без «Фрагмент 1»
 for n, i, rules in [('ИОС3', 1, []), ('ИОС3', 3, ['W04_fragment_gap']), ('ИОС4', 2, ['W04_fragment_gap'])]:
     p, ip = full(os.path.join(B, f'Раздел ПД №5 {n} ТСТ-01-{n} Фрагмент {i}.pdf'), f'ТСТ-01-{n}',
@@ -137,11 +138,11 @@ for n, i, rules in [('ИОС3', 1, []), ('ИОС3', 3, ['W04_fragment_gap']), ('
 p = doc(os.path.join(B, 'Раздел ПД №2 ПЗУ ТСТ-01-ПЗУ.pdf'), 'ТСТ-01-ПЗУ', 'Раздел 2', '09.12.2026 12:00:00'); sign(p)
 ip = iul(p, 'ТСТ-01-ПЗУ', 'Раздел 2', '10.12.2026'); up = p[:-len('.pdf')] + '-УЛ.pdf'
 os.rename(ip, up); os.remove(p[:-len('.pdf')] + '.ИУЛ.json'); sign(up)
-exp(p, ['E10_iul_missing']); exp(up, ['W05_iul_not_named'])
+exp(p, ['W08_iul_missing']); exp(up, ['W05_iul_not_named'])
 if BIG:
     p = os.path.join(B, 'Раздел ПД №16 ИОС2 ТСТ-01-ИОС2.pdf')
     with open(p, 'wb') as f: f.write(b'%PDF-1.4\n'); f.truncate(81 * 1024 * 1024)
-    os.utime(p, (ts('09.12.2026 12:00:00'),) * 2); exp(p, ['E09_over_80mb', 'E03_no_text_layer', 'E06_signature_missing', 'E10_iul_missing'])
+    os.utime(p, (ts('09.12.2026 12:00:00'),) * 2); exp(p, ['E09_over_80mb', 'E03_no_text_layer', 'E06_signature_missing', 'W08_iul_missing'])
 
 # ---------- контрольные суммы всех файлов и ожидаемые результаты ----------
 rows = []

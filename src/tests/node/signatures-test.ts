@@ -307,7 +307,7 @@ module('Node | signatures | пары «файл — подпись»', function 
       entry('П/Раздел ПД №1 ПЗ.p7s', { signature: info('Орлов') }),
       entry(doc + '.sgn'),
     ];
-    assert.deepEqual(checkPackage(list).map((f) => f.code), ['E10_iul_missing'], 'только нет УЛ: к подписям замечаний нет');
+    assert.deepEqual(checkPackage(list).map((f) => f.code), ['W08_iul_missing'], 'только нет УЛ: к подписям замечаний нет');
     const { documents, orphans } = signatureOverview(list);
     assert.deepEqual(orphans, []);
     assert.deepEqual(

@@ -39,7 +39,7 @@ export type RuleCode =
   | 'E07_orphan_signature'
   | 'E08_extension_not_allowed'
   | 'E09_over_80mb'
-  | 'E10_iul_missing'
+  | 'W08_iul_missing'
   | 'W01_name_over_44'
   | 'W02_crc_leading_zero_dropped'
   | 'W03_same_name_other_folder';

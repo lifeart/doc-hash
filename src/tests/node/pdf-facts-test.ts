@@ -110,7 +110,8 @@ module('Node | scan | факты о PDF (pdfjs)', function (hooks) {
     assert.deepEqual(scan, { hasTextLayer: false, pageCount: 1, hasBookmarks: false });
     const text = await readPdfFacts(pdfjs, await fs.openAsBlob(`${ROOT}/01-корректный пакет/Раздел ПД №1 ПЗ ТСТ-01-ПЗ.pdf`));
     assert.deepEqual(text, { hasTextLayer: true, pageCount: 1, hasBookmarks: false });
-    const broken = await readPdfFacts(pdfjs, await fs.openAsBlob(`${ROOT}/02-пакет с ошибками/Раздел ПД №15 ЭЭ ТСТ-01-ЭЭ.pdf`));
+    // испорченный PDF: заголовок без объектов
+    const broken = await readPdfFacts(pdfjs, new Blob([new TextEncoder().encode('%PDF-1.4\n% test 1\n%%EOF\n')]));
     assert.deepEqual(broken, { hasTextLayer: false, pageCount: null, hasBookmarks: null });
   });
 
@@ -215,8 +216,8 @@ module('Node | scan | факты о PDF (pdfjs)', function (hooks) {
       const entry = got.find((g) => g.path === e.path)!;
       const isDoc = docs.includes(e);
       assert.strictEqual(entry.hasTextLayer, isDoc ? e.hasTextLayer : null, e.path);
-      // все PDF testdata одностраничные; испорченный ЭЭ не разбирается
-      assert.strictEqual(entry.pageCount ?? null, isDoc && !e.path.includes('№15 ЭЭ') ? 1 : null, `${e.path}: страницы`);
+      // все PDF testdata одностраничные
+      assert.strictEqual(entry.pageCount ?? null, isDoc ? 1 : null, `${e.path}: страницы`);
     }
   });
 

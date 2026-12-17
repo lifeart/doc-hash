@@ -1,3 +1,40 @@
 %PDF-1.4
-% test 8
+% pad 29
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Length 176 >>
+stream
+BT
+/F1 12 Tf
+72 770 Td
+16 TL
+(Section 15. Energy efficiency \(test document, fictional\)) Tj T*
+(Designation: TST-01-EE) Tj T*
+(Item 1. Text for the text layer check.) Tj T*
+ET
+endstream
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000018 00000 n 
+0000000067 00000 n 
+0000000124 00000 n 
+0000000250 00000 n 
+0000000347 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+574
 %%EOF
