@@ -68,7 +68,9 @@ export class PackageCheck extends Component<{
   @tracked fileCount = 0;
   @tracked isChecking = false;
   @tracked signatureRows: SignatureRow[] = [];
-  @tracked orphanSignatures: string[] = [];
+  /** Объекты, а не строки: в продакшен-сборке GXT не перебирает примитивы в #each. */
+  @tracked orphanSignatures: { path: string }[] = [];
+  @tracked checkError = '';
   /** Пути, отмеченные пользователем как сканы с бумажного оригинала: E03 для них не проверяется. */
   @tracked scanned: string[] = [];
   /** Какой файл выгрузки сейчас готовится. */
@@ -168,6 +170,7 @@ export class PackageCheck extends Component<{
     const run = ++this.run;
     const files = this.args.files;
     this.isChecking = true;
+    this.checkError = '';
     try {
       const entries = await collectEntries(toSources(files), {
         timeZone: currentTimeZone(),
@@ -182,7 +185,10 @@ export class PackageCheck extends Component<{
       this.recheck();
       const overview = signatureOverview(entries);
       this.signatureRows = signatureRows(overview, currentTimeZone());
-      this.orphanSignatures = overview.orphans;
+      this.orphanSignatures = overview.orphans.map((path) => ({ path }));
+    } catch (error) {
+      console.error(error);
+      if (run === this.run) this.checkError = `${t.package_check_failed}: ${error instanceof Error ? error.message : String(error)}`;
     } finally {
       if (run === this.run) this.isChecking = false;
     }
@@ -265,6 +271,10 @@ export class PackageCheck extends Component<{
         disabled={{this.isChecking}}
         {{on 'click' this.onCheck}}
       >{{if this.isChecking t.package_check_running t.package_check_run}}</button>
+
+      {{#if this.checkError}}
+        <p role='alert' class='mt-2 text-sm text-red-700' data-test-check-error>{{this.checkError}}</p>
+      {{/if}}
 
       {{#if this.isStale}}
         <p class='mt-2 text-sm text-yellow-800'>{{t.package_check_stale}}</p>
@@ -391,8 +401,8 @@ export class PackageCheck extends Component<{
           {{#if this.hasOrphanSignatures}}
             <p class='mt-3 font-semibold text-red-700'>{{t.signatures_orphans}}:</p>
             <ul class='ml-4 text-sm'>
-              {{#each this.orphanSignatures as |path|}}
-                <li class='break-all' data-test-orphan-signature>{{path}}</li>
+              {{#each this.orphanSignatures key='path' as |item|}}
+                <li class='break-all' data-test-orphan-signature>{{item.path}}</li>
               {{/each}}
             </ul>
           {{/if}}
