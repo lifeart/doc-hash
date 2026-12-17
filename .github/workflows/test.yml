@@ -1,0 +1,53 @@
+# Тесты: на каждый PR и перед каждым деплоем (static.yml вызывает этот
+# workflow через workflow_call и публикует сайт только после зелёного прогона).
+name: Tests
+
+on:
+  pull_request:
+  workflow_call:
+    inputs:
+      upload-dist:
+        description: 'Upload dist/ as the GitHub Pages artifact after all tests pass (static.yml deploys it)'
+        type: boolean
+        default: false
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 8
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'pnpm'
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      # tsc --noEmit && vite build; tests.html должен попасть в сборку
+      - name: Typecheck and build
+        run: |
+          pnpm run build
+          test -f dist/tests.html
+      # чистые модули (правила, разбор, хэши) — в node
+      - name: Node tests
+        run: pnpm run test:node
+      # тесты компонентов — в headless Chromium
+      - name: Install Chromium for Playwright
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Browser tests
+        run: pnpm run test:browser
+      # static.yml публикует именно эту сборку (без повторной установки и сборки)
+      - name: Upload Pages artifact
+        if: ${{ inputs.upload-dist }}
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: './dist'
