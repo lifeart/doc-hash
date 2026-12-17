@@ -9,7 +9,9 @@ export type AssuranceSheetData = {
   files: FileDTO[];
 };
 
-export async function createAssuranceSheet(data: AssuranceSheetData) {
+export async function createAssuranceSheet(
+  data: AssuranceSheetData,
+): Promise<Blob> {
   const {
     Document,
     Paragraph,
@@ -339,16 +341,9 @@ export async function createAssuranceSheet(data: AssuranceSheetData) {
     });
   }
 
-  const DocXBlob = await Packer.toBlob(document);
-
-  const reader = new FileReader();
-
-  await new Promise((resolve) => {
-    reader.onloadend = resolve;
-    reader.readAsDataURL(DocXBlob);
-  });
-
-  return reader.result as string;
+  // Отдаём Blob: ссылку на него делает вызывающий через URL.createObjectURL.
+  // data URL не нужен — он в ~1,33 раза больше и раньше уходил в localStorage.
+  return Packer.toBlob(document);
 }
 
 // Example usage:

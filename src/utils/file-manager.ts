@@ -1,5 +1,5 @@
 import { tracked } from '@lifeart/gxt';
-import { read, remove } from './persisted';
+import { read } from './persisted';
 import { AlgorithmType } from './constants';
 
 const fileSet: Set<FileDTO> = new Set();
@@ -22,7 +22,6 @@ export function addFilesToDto(files: FileList) {
 }
 
 export function removeFile(file: FileDTO) {
-  remove(file.key as any);
   fileSet.delete(file);
   return Array.from(fileSet);
 }

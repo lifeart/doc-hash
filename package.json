@@ -44,6 +44,7 @@
   },
   "dependencies": {
     "@lifeart/gxt": "0.0.58",
-    "decorator-transforms": "^2.0.0"
+    "decorator-transforms": "^2.0.0",
+    "idb-keyval": "^6.3.0"
   }
 }
