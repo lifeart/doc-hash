@@ -10,7 +10,8 @@ const fileSet: Set<FileDTO> = new Set();
 /**
  * Добавляет файлы с путями в набор. Ключ — путь: файлы с одним именем в разных папках —
  * разные записи; тот же путь с тем же размером и временем пропускается, а с другим —
- * заменяет прежнюю запись (файл изменился, суммы посчитаются заново).
+ * заменяет прежнюю запись (файл изменился, суммы посчитаются заново). Запись, которую
+ * не удалось прочитать (`hashError`), заменяется всегда: выбрать файл заново — это повтор.
  */
 export function addPickedFiles(picked: PickedFile[]) {
   const byKey = new Map<string, FileDTO>();
@@ -21,6 +22,7 @@ export function addPickedFiles(picked: PickedFile[]) {
     const existing = byKey.get(keyForPath(relativePath));
     if (
       existing &&
+      !existing.hashError &&
       existing.fileSize === file.size &&
       existing.lastModified === file.lastModified
     ) {
@@ -85,6 +87,8 @@ export class FileDTO {
   @tracked fileSize: number = 0;
   @tracked fileName: string = '';
   @tracked lastModified: number = 0;
+  /** Текст для пользователя, если файл не удалось прочитать при расчёте сумм. */
+  @tracked hashError: string | undefined = undefined;
   /** Для `toPackageEntries` (`PackageFileSource`). */
   get size() {
     return this.fileSize;

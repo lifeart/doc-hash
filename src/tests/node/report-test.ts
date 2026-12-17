@@ -5,6 +5,7 @@ import manifest from '@/tests/fixtures/package-manifest.json';
 import expected from '@/tests/fixtures/expected.json';
 import realSamples from '@/tests/fixtures/real-samples.json';
 import { checkPackage } from '@/rules/engine';
+import { RULE_MESSAGES } from '@/rules/messages';
 import type { PackageEntry } from '@/rules/types';
 import { formatDateTime, missingCrc32, REGISTER_HEADERS, registerCells, registerRows } from '@/report/register';
 import { csvCell, toCsv } from '@/report/csv';
@@ -109,6 +110,17 @@ module('Report | перечень файлов для заключения', () 
     assert.strictEqual(rows[0].signatures, 'Раздел ПД № 1 часть 1 СП.pdf.sig');
     assert.strictEqual(rows[2].signatures, 'Раздел ПД № 1 часть 1 СП.ИУЛ.pdf.sig');
     assert.strictEqual(rows[4].signatures, '', 'подписи нет');
+  });
+
+  test('подпись с расширением заглавными (X.pdf.SIG) — в графе подписи документа', (assert) => {
+    const rows = registerRows([entry('П/Раздел ПД №1 ПЗ.pdf'), entry('П/Раздел ПД №1 ПЗ.pdf.SIG')], TZ);
+    assert.deepEqual(
+      rows.map((r) => [r.name, r.signatures]),
+      [
+        ['Раздел ПД №1 ПЗ.pdf', 'Раздел ПД №1 ПЗ.pdf.SIG'],
+        ['Раздел ПД №1 ПЗ.pdf.SIG', ''],
+      ],
+    );
   });
 
   test('CRC32: ведущие нули, регистр, нет суммы', (assert) => {
@@ -327,7 +339,8 @@ module('Report | отчёт о готовности', () => {
       `Файлов: ${entries.length}. Ошибок: ${report.errorCount}. Предупреждений: ${report.warningCount}.`,
       'Есть ошибки: с ними пакет вернут. Исправьте их до подачи.',
       'Замечания по файлам',
-      'E05 · Ошибка: Контрольная сумма в УЛ не совпадает с файлом.',
+      `E05 · Ошибка: ${RULE_MESSAGES.E05_checksum_mismatch.title}.`,
+      `Действует с ${RULE_MESSAGES.E05_checksum_mismatch.since}`,
       'Основание: ГОСТ Р 21.101-2026, форма 15',
       `стр. 1 из ${doc.numPages}`,
     ]) {

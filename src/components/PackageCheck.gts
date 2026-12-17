@@ -4,7 +4,7 @@ import { read, write } from '@/utils/persisted';
 import { AlgorithmType } from '@/utils/constants';
 import type { FileDTO } from '@/utils/file-manager';
 import { checkPackage } from '@/rules/engine';
-import { RULE_MESSAGES } from '@/rules/messages';
+import { RULE_MESSAGES, ruleSourceText } from '@/rules/messages';
 import { RULES_VERSION } from '@/rules/config';
 import type { Finding, PackageEntry, Profile, Severity } from '@/rules/types';
 import { collectEntries, type CheckSource } from '@/scan/check-input';
@@ -156,7 +156,7 @@ export class PackageCheck extends Component<{
         class: finding.severity === 'error' ? 'text-red-700' : 'text-yellow-700',
         title: message.title,
         hint: message.hint,
-        source: `${t.package_check_source}: ${message.source}`,
+        source: ruleSourceText(finding.code),
         canMarkScanned: finding.code === 'E03_no_text_layer',
       });
       byPath.set(finding.path, group);
@@ -229,7 +229,20 @@ export class PackageCheck extends Component<{
 
   <template>
     <div class='p-3'>
-      <div class='flex flex-wrap items-center gap-2'>
+      <p class='text-sm text-gray-700' data-test-check-intro>{{t.package_check_intro}}</p>
+      <div class='mt-2 rounded bg-yellow-50 px-3 py-2 text-sm text-yellow-900' data-test-check-disclaimer>
+        <p>{{t.package_check_disclaimer}}</p>
+        <p class='mt-1' data-test-ukep-note>{{t.ukep_note}}</p>
+        <p class='mt-1' data-test-mchd-note>{{t.mchd_note}}</p>
+      </div>
+      <details class='mt-2 text-sm text-gray-700' data-test-check-help>
+        <summary class='cursor-pointer font-semibold'>{{t.help_title}}</summary>
+        <p class='mt-1'>{{t.help_terms}}</p>
+        <p class='mt-1'>{{t.help_severity}}</p>
+        <p class='mt-1'>{{t.help_checked}}</p>
+        <p class='mt-1'>{{t.help_not_checked}}</p>
+      </details>
+      <div class='mt-3 flex flex-wrap items-center gap-2'>
         <span class='text-gray-700'>{{t.package_check_profile}}:</span>
         <div class='isolate flex rounded-md shadow-sm'>
           {{#each this.profiles as |p|}}
