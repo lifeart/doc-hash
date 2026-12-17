@@ -14,6 +14,7 @@ import { startVite } from "../tools/vite-server.mjs";
 const PACKAGE = "testdata/package";
 const GOOD = "01-корректный пакет";
 const BAD = "02-пакет с ошибками";
+const TITLE = "Контрольные суммы, ИУЛ и проверка пакета проектной документации";
 const expected = JSON.parse(readFileSync(join(PACKAGE, "expected.json"), "utf8"));
 const hashes = new Map(expected.hashes.map((h) => [h.path, h]));
 
@@ -53,7 +54,7 @@ async function open(t) {
     assert.deepEqual(errors, [], "ошибки на странице");
   });
   await page.goto(base);
-  await page.getByRole("heading", { level: 1 }).waitFor();
+  await page.getByRole("heading", { name: TITLE }).waitFor();
   return page;
 }
 
@@ -214,7 +215,7 @@ test("офлайн: после первого открытия приложен�
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
   await page.context().setOffline(true);
   await page.reload();
-  await page.getByRole("heading", { level: 1 }).waitFor();
+  await page.getByRole("heading", { name: TITLE }).waitFor();
   assert.ok(await page.evaluate(() => navigator.serviceWorker.controller !== null), "страница из кэша SW");
 
   await selectCrc32(page);
