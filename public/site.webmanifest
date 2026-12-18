@@ -9,8 +9,8 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "theme_color": "#269",
-  "background_color": "#269",
+  "theme_color": "#1a3456",
+  "background_color": "#f1f5f9",
   "categories": ["productivity", "utilities"],
   "icons": [
     {

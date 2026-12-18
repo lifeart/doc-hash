@@ -41,7 +41,6 @@ export class DocumentForm extends Component<{
             type='text'
             id='object-name'
             @value={{@objectName}}
-            class={{if (not @objectName.length) 'border-danger' ''}}
             {{on 'input' (fn this.onChange 'objectName')}}
           />
         </div>
@@ -53,7 +52,6 @@ export class DocumentForm extends Component<{
             type='text'
             id='designation'
             @value={{@designation}}
-            class={{if (not @designation.length) 'border-danger' ''}}
             {{on 'input' (fn this.onChange 'designation')}}
           />
         </div>
@@ -65,8 +63,7 @@ export class DocumentForm extends Component<{
           <textarea
             id='document-name'
             value={{@documentName}}
-            class='block w-full rounded-md border-0 p-2 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6'
-            class={{if (not @documentName.length) 'border-danger' ''}}
+            class='field'
             rows='2'
             {{on 'input' (fn this.onChange 'documentName')}}
           ></textarea>
@@ -83,7 +80,6 @@ export class DocumentForm extends Component<{
             step='1'
             id='version'
             @value={{@serialNumber}}
-            class={{if (not @serialNumber) 'border-danger' ''}}
             {{on 'input' (fn this.onChange 'serialNumber')}}
           />
         </div>
@@ -95,7 +91,6 @@ export class DocumentForm extends Component<{
             min='1'
             max='9999'
             step='1'
-            class={{if (not @lastChangeNumber) 'border-danger' ''}}
             id='last-change-number'
             @value={{@lastChangeNumber}}
             {{on 'input' (fn this.onChange 'lastChangeNumber')}}

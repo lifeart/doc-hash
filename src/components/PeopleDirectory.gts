@@ -109,12 +109,11 @@ export class PeopleDirectory extends Component<{
   };
   <template>
     <div class='pb-2'>
-      <p class='mx-4 text-sm text-gray-600'>{{t.people_intro}}</p>
-      <p class='mx-4 mt-1 text-sm text-gray-600'>{{t.facsimile_disclaimer}}</p>
+      <p class='mx-4 text-sm text-slate-600'>{{t.people_intro}}</p>
       {{#if this.isEmpty}}
-        <p class='mx-4 mt-3 text-sm text-gray-500'>{{t.people_empty}}</p>
+        <p class='mx-4 mt-3 text-sm text-slate-500'>{{t.people_empty}}</p>
       {{/if}}
-      <ul role='list' class='m-4 divide-y divide-gray-200'>
+      <ul role='list' class='m-4 divide-y divide-slate-200'>
         {{#each this.rows as |row|}}
           <li class='py-2' data-test-person-row>
             {{#if row.isEditing}}
@@ -122,11 +121,11 @@ export class PeopleDirectory extends Component<{
             {{else}}
               <div class='flex flex-wrap items-center gap-3'>
                 <div class='min-w-0 flex-auto'>
-                  <div class={{if row.person.inactive 'text-gray-400 line-through' 'text-gray-900'}}>{{row.name}}</div>
-                  <div class='text-sm text-gray-500'>
+                  <div class={{if row.person.inactive 'text-slate-400 line-through' 'text-slate-900'}}>{{row.name}}</div>
+                  <div class='text-sm text-slate-500'>
                     {{row.details}}
                     {{#if row.person.inactive}}
-                      <span class='ml-1 rounded bg-gray-100 px-1 text-gray-600' title={{t.people_inactive_hint}}>{{t.people_inactive}}</span>
+                      <span class='ml-1 rounded bg-slate-100 px-1 text-slate-600' title={{t.people_inactive_hint}}>{{t.people_inactive}}</span>
                     {{/if}}
                   </div>
                 </div>
@@ -134,9 +133,9 @@ export class PeopleDirectory extends Component<{
                   <img src={{row.src}} alt={{t.facsimile_alt}} title={{t.people_has_facsimile}} class='h-8 max-w-[8rem] object-contain' />
                 {{/if}}
                 <div class='flex gap-1 text-sm'>
-                  <button type='button' class='rounded px-2 py-1 ring-1 ring-gray-300 hover:bg-gray-50' {{on 'click' (fn this.edit row.person)}}>{{t.people_edit}}</button>
-                  <button type='button' class='rounded px-2 py-1 ring-1 ring-gray-300 hover:bg-gray-50' {{on 'click' (fn this.toggleInactive row.person)}}>{{row.toggleLabel}}</button>
-                  <button type='button' class='rounded px-2 py-1 text-red-700 ring-1 ring-gray-300 hover:bg-red-50' {{on 'click' (fn this.remove row.person)}}>{{t.people_delete}}</button>
+                  <button type='button' class='btn btn-secondary px-2 py-1' {{on 'click' (fn this.edit row.person)}}>{{t.people_edit}}</button>
+                  <button type='button' class='btn btn-secondary px-2 py-1' {{on 'click' (fn this.toggleInactive row.person)}}>{{row.toggleLabel}}</button>
+                  <button type='button' class='btn btn-danger px-2 py-1' {{on 'click' (fn this.remove row.person)}}>{{t.people_delete}}</button>
                 </div>
               </div>
             {{/if}}
@@ -147,26 +146,26 @@ export class PeopleDirectory extends Component<{
         <PersonEditor @person={{null}} @onSave={{this.save}} @onCancel={{this.cancel}} />
       {{/if}}
       {{#if this.message}}
-        <p role='status' class='mx-4 mt-2 rounded bg-green-50 px-3 py-2 text-sm text-green-900'>{{this.message}}</p>
+        <p role='status' class='notice notice-ok mx-4 mt-2'>{{this.message}}</p>
       {{/if}}
       {{#if this.error}}
-        <p role='alert' class='mx-4 mt-2 rounded bg-red-50 px-3 py-2 text-sm text-red-800'>{{this.error}}</p>
+        <p role='alert' class='notice notice-error mx-4 mt-2'>{{this.error}}</p>
       {{/if}}
       <div class='mx-4 mt-3 flex flex-wrap gap-2 text-sm'>
         {{#if this.isIdle}}
           <button
             type='button'
-            class='rounded bg-slate-950 px-3 py-1 font-semibold text-white hover:bg-slate-700'
+            class='btn btn-primary'
             {{on 'click' this.add}}
           >{{t.people_add}}</button>
         {{/if}}
         <button
           type='button'
-          class='rounded bg-white px-3 py-1 ring-1 ring-gray-300 hover:bg-gray-50 disabled:opacity-50'
+          class='btn btn-secondary'
           disabled={{this.isEmpty}}
           {{on 'click' this.exportBackup}}
         >{{t.people_export}}</button>
-        <label class='cursor-pointer rounded bg-white px-3 py-1 ring-1 ring-gray-300 hover:bg-gray-50'>
+        <label class='btn btn-secondary cursor-pointer'>
           {{t.people_import}}
           <input type='file' accept='.json,application/json' class='sr-only' {{on 'change' this.importBackup}} />
         </label>

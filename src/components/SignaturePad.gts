@@ -87,27 +87,27 @@ export class SignaturePad extends Component<{
   }
   <template>
     <div class='mt-2'>
-      <p class='text-sm text-gray-600'>{{t.facsimile_draw_hint}}</p>
+      <p class='text-sm text-slate-600'>{{t.facsimile_draw_hint}}</p>
       <canvas
-        class='mt-1 w-full rounded border-2 border-dashed border-gray-300 bg-white cursor-crosshair'
+        class='mt-1 w-full rounded border-2 border-dashed border-slate-300 bg-white cursor-crosshair'
         style='touch-action: none; aspect-ratio: 3 / 1;'
         {{this.setup}}
       ></canvas>
       <div class='mt-2 flex gap-2'>
         <button
           type='button'
-          class='rounded bg-indigo-600 px-3 py-1 text-sm font-semibold text-white disabled:opacity-50'
+          class='btn btn-primary'
           disabled={{this.isEmpty}}
           {{on 'click' this.done}}
         >{{t.facsimile_draw_done}}</button>
         <button
           type='button'
-          class='rounded bg-white px-3 py-1 text-sm ring-1 ring-gray-300'
+          class='btn btn-secondary'
           {{on 'click' this.clear}}
         >{{t.facsimile_draw_clear}}</button>
         <button
           type='button'
-          class='rounded bg-white px-3 py-1 text-sm ring-1 ring-gray-300'
+          class='btn btn-secondary'
           {{on 'click' @onCancel}}
         >{{t.people_cancel}}</button>
       </div>

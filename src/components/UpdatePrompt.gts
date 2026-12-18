@@ -20,19 +20,19 @@ export class UpdatePrompt extends Component<{
     {{#if @state.needRefresh}}
       <div
         role='status'
-        class='fixed bottom-4 right-4 z-50 max-w-sm rounded-lg bg-white px-4 py-3 text-sm text-gray-900 shadow-lg print:hidden'
+        class='fixed bottom-4 right-4 z-50 max-w-sm rounded-md border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 shadow-lg print:hidden'
         data-test-pwa-update
       >
         <p>{{t.pwa_update_available}}</p>
         <div class='mt-2 flex justify-end gap-2'>
           <button
             type='button'
-            class='rounded px-3 py-1 text-gray-700 hover:bg-gray-100'
+            class='btn btn-secondary'
             {{on 'click' this.onLater}}
           >{{t.pwa_update_later}}</button>
           <button
             type='button'
-            class='rounded bg-blue-600 px-3 py-1 font-semibold text-white hover:bg-blue-500'
+            class='btn btn-primary'
             data-test-pwa-update-now
             {{on 'click' this.onUpdate}}
           >{{t.pwa_update_now}}</button>
@@ -42,13 +42,13 @@ export class UpdatePrompt extends Component<{
     {{#if @state.offlineReady}}
       <div
         role='status'
-        class='fixed bottom-4 right-4 z-50 flex max-w-sm items-start gap-2 rounded-lg bg-white px-4 py-3 text-sm text-gray-900 shadow-lg print:hidden'
+        class='fixed bottom-4 right-4 z-50 flex max-w-sm items-start gap-2 rounded-md border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 shadow-lg print:hidden'
         data-test-pwa-offline-ready
       >
         <p class='flex-auto'>{{t.pwa_offline_ready}}</p>
         <button
           type='button'
-          class='text-gray-500 hover:text-gray-900'
+          class='text-slate-500 hover:text-slate-900'
           aria-label={{t.pwa_close}}
           {{on 'click' this.onClose}}
         >×</button>

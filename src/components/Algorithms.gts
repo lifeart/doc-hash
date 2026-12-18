@@ -40,12 +40,12 @@ export class Algorithms extends Component<{
         {{#each this.items as |alg|}}
           <label
             for={{alg.id}}
-            class='inline-flex items-center gap-2 font-semibold text-gray-900 cursor-pointer select-none'
+            class='inline-flex cursor-pointer select-none items-center gap-2 text-sm font-medium text-slate-800'
           >
             <input
               type='checkbox'
               id={{alg.id}}
-              class='h-4 w-4'
+              class='checkbox'
               checked={{includes @selected alg.value}}
               disabled={{isLastSelected @selected alg.value}}
               {{on 'change' (fn @onToggle alg.value)}}
@@ -57,12 +57,12 @@ export class Algorithms extends Component<{
       {{#if this.showCrc32Case}}
         <label
           for='crc32-lower'
-          class='mt-2 inline-flex items-center gap-2 text-sm text-gray-700 cursor-pointer select-none'
+          class='mt-2 inline-flex cursor-pointer select-none items-center gap-2 text-sm text-slate-700'
         >
           <input
             type='checkbox'
             id='crc32-lower'
-            class='h-4 w-4'
+            class='checkbox'
             checked={{this.isCrc32Lower}}
             {{on 'change' this.onCrc32CaseChange}}
           />
