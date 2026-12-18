@@ -1,0 +1,27 @@
+import { chromium } from "playwright";
+import { startVite } from "./vite-server.mjs";
+const server = startVite("preview", "4190");
+const base = await server.url;
+const browser = await chromium.launch();
+const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+const dump = async (name) => {
+  const buf = await page.screenshot({ fullPage: true, type: "jpeg", quality: 60 });
+  console.log(`SHOT-BEGIN ${name}`);
+  const b64 = buf.toString("base64");
+  for (let i = 0; i < b64.length; i += 4000) console.log(b64.slice(i, i + 4000));
+  console.log(`SHOT-END ${name}`);
+};
+await page.goto(base);
+await page.waitForTimeout(1000);
+await dump("start");
+await page.locator("#algo-crc32").check();
+await page.locator("#folder").setInputFiles("testdata/package/02-пакет с ошибками");
+await page.getByRole("link", { name: "Скачать ИУЛ" }).waitFor({ timeout: 60000 });
+await page.locator("[data-test-check-package]").click();
+await page.locator("[data-test-check-summary]").waitFor();
+await page.getByText("Справочник подписантов", { exact: true }).click();
+await page.getByRole("button", { name: "Добавить человека" }).click();
+await dump("checked");
+await browser.close();
+server.child.kill();
+process.exit(0);
