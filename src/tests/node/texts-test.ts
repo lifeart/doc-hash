@@ -61,13 +61,8 @@ module('Node | texts | тексты замечаний и справка (1.6)',
     }
   });
 
-  test('оговорки: ИУЛ не заменяет УКЭП, МЧД, проверка подписей предварительная', function (assert) {
-    for (const part of ['УКЭП', 'ГрК РФ, ч. 5.3 ст. 49', '16826-ОГ/08', 'не заменяют']) {
-      assert.ok(t.ukep_note.includes(part), part);
-    }
-    assert.ok(t.mchd_note.includes('МЧД') && t.mchd_note.includes('подаёт заявление'));
-    assert.ok(t.package_check_disclaimer.includes('не замена экспертизы'));
-    assert.ok(t.signatures_note.startsWith('Предварительная проверка без сети'));
-    assert.ok(t.signatures_note.includes('не юридическая проверка квалифицированной'));
+  test('подписи не выдаются за проверенные', function (assert) {
+    assert.ok(t.signatures_note.includes('здесь не проверяется'));
+    assert.ok(t.help_not_checked.includes('верна ли подпись'));
   });
 });

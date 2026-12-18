@@ -5,7 +5,6 @@ import { AlgorithmType } from '@/utils/constants';
 import type { FileDTO } from '@/utils/file-manager';
 import { checkPackage } from '@/rules/engine';
 import { RULE_MESSAGES, ruleSourceText } from '@/rules/messages';
-import { RULES_VERSION } from '@/rules/config';
 import type { Finding, PackageEntry, Profile, Severity } from '@/rules/types';
 import { collectEntries, type CheckSource } from '@/scan/check-input';
 import { signatureOverview } from '@/rules/signature-pairs';
@@ -27,8 +26,6 @@ const FILTERS: { value: Filter; label: string }[] = [
   { value: 'warning', label: t.filter_warnings },
 ];
 
-/** «Версия правил: 15.12.2026» из config.ts. */
-const RULES_VERSION_LABEL = `${t.package_check_rules_version}: ${RULES_VERSION.split('-').reverse().join('.')}`;
 
 const EXPORTS: { kind: ExportKind; label: string }[] = [
   { kind: 'csv', label: t.report_export_csv },
@@ -68,7 +65,9 @@ export class PackageCheck extends Component<{
   @tracked fileCount = 0;
   @tracked isChecking = false;
   @tracked signatureRows: SignatureRow[] = [];
-  @tracked orphanSignatures: string[] = [];
+  /** Объекты, а не строки: в продакшен-сборке GXT не перебирает примитивы в #each. */
+  @tracked orphanSignatures: { path: string }[] = [];
+  @tracked checkError = '';
   /** Пути, отмеченные пользователем как сканы с бумажного оригинала: E03 для них не проверяется. */
   @tracked scanned: string[] = [];
   /** Какой файл выгрузки сейчас готовится. */
@@ -168,6 +167,7 @@ export class PackageCheck extends Component<{
     const run = ++this.run;
     const files = this.args.files;
     this.isChecking = true;
+    this.checkError = '';
     try {
       const entries = await collectEntries(toSources(files), {
         timeZone: currentTimeZone(),
@@ -182,7 +182,10 @@ export class PackageCheck extends Component<{
       this.recheck();
       const overview = signatureOverview(entries);
       this.signatureRows = signatureRows(overview, currentTimeZone());
-      this.orphanSignatures = overview.orphans;
+      this.orphanSignatures = overview.orphans.map((path) => ({ path }));
+    } catch (error) {
+      console.error(error);
+      if (run === this.run) this.checkError = `${t.package_check_failed}: ${error instanceof Error ? error.message : String(error)}`;
     } finally {
       if (run === this.run) this.isChecking = false;
     }
@@ -230,15 +233,8 @@ export class PackageCheck extends Component<{
   <template>
     <div class='p-3'>
       <p class='text-sm text-gray-700' data-test-check-intro>{{t.package_check_intro}}</p>
-      <div class='mt-2 rounded bg-yellow-50 px-3 py-2 text-sm text-yellow-900' data-test-check-disclaimer>
-        <p>{{t.package_check_disclaimer}}</p>
-        <p class='mt-1' data-test-ukep-note>{{t.ukep_note}}</p>
-        <p class='mt-1' data-test-mchd-note>{{t.mchd_note}}</p>
-      </div>
       <details class='mt-2 text-sm text-gray-700' data-test-check-help>
         <summary class='cursor-pointer font-semibold'>{{t.help_title}}</summary>
-        <p class='mt-1'>{{t.help_terms}}</p>
-        <p class='mt-1'>{{t.help_severity}}</p>
         <p class='mt-1'>{{t.help_checked}}</p>
         <p class='mt-1'>{{t.help_not_checked}}</p>
       </details>
@@ -256,8 +252,6 @@ export class PackageCheck extends Component<{
           {{/each}}
         </div>
       </div>
-      <p class='mt-2 text-sm text-gray-500'>{{t.package_check_note}}</p>
-      <p class='mt-1 text-xs text-gray-500' data-test-rules-version>{{RULES_VERSION_LABEL}}</p>
       <button
         type='button'
         data-test-check-package
@@ -265,6 +259,10 @@ export class PackageCheck extends Component<{
         disabled={{this.isChecking}}
         {{on 'click' this.onCheck}}
       >{{if this.isChecking t.package_check_running t.package_check_run}}</button>
+
+      {{#if this.checkError}}
+        <p role='alert' class='mt-2 text-sm text-red-700' data-test-check-error>{{this.checkError}}</p>
+      {{/if}}
 
       {{#if this.isStale}}
         <p class='mt-2 text-sm text-yellow-800'>{{t.package_check_stale}}</p>
@@ -391,8 +389,8 @@ export class PackageCheck extends Component<{
           {{#if this.hasOrphanSignatures}}
             <p class='mt-3 font-semibold text-red-700'>{{t.signatures_orphans}}:</p>
             <ul class='ml-4 text-sm'>
-              {{#each this.orphanSignatures as |path|}}
-                <li class='break-all' data-test-orphan-signature>{{path}}</li>
+              {{#each this.orphanSignatures key='path' as |item|}}
+                <li class='break-all' data-test-orphan-signature>{{item.path}}</li>
               {{/each}}
             </ul>
           {{/if}}
