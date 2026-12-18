@@ -46,9 +46,7 @@ jobs:
       - name: E2E tests
         run: pnpm run test:e2e
       - name: Screenshots
-        run: node tools/shots.mjs
-        env:
-          PATH: ${{ github.workspace }}/node_modules/.bin:/usr/local/bin:/usr/bin:/bin
+        run: pnpm exec node tools/shots.mjs
       - name: Upload Pages artifact
         if: ${{ inputs.upload-dist }}
         uses: actions/upload-pages-artifact@v3
