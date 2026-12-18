@@ -110,7 +110,6 @@ export class PeopleDirectory extends Component<{
   <template>
     <div class='pb-2'>
       <p class='mx-4 text-sm text-slate-600'>{{t.people_intro}}</p>
-      <p class='mx-4 mt-1 text-sm text-slate-600'>{{t.facsimile_disclaimer}}</p>
       {{#if this.isEmpty}}
         <p class='mx-4 mt-3 text-sm text-slate-500'>{{t.people_empty}}</p>
       {{/if}}

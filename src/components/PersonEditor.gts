@@ -174,7 +174,7 @@ export class PersonEditor extends Component<{
 
       <fieldset class='mt-3'>
         <legend class='text-sm font-semibold text-slate-900'>{{t.facsimile_title}}</legend>
-        <p class='notice notice-warn mt-1'>{{t.facsimile_disclaimer}}</p>
+        <p class='mt-1 text-sm text-slate-600'>{{t.facsimile_disclaimer}}</p>
         <div class='mt-2 flex flex-wrap items-center gap-2'>
           <label class='btn btn-secondary cursor-pointer'>
             {{t.facsimile_upload}}

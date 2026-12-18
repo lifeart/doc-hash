@@ -146,7 +146,7 @@ export class PackageCheck extends Component<{
       group.items.push({
         key: finding.code,
         label: finding.severity === 'error' ? t.severity_error : t.severity_warning,
-        class: finding.severity === 'error' ? 'font-medium text-red-700' : 'font-medium text-amber-700',
+        class: finding.severity === 'error' ? 'mr-1 font-medium text-red-700' : 'mr-1 font-medium text-amber-700',
         title: message.title,
         hint: message.hint,
         source: ruleSourceText(finding.code),
