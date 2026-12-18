@@ -35,13 +35,7 @@ const EXPORTS: { kind: ExportKind; label: string }[] = [
 
 const isProfile = (value: string): value is Profile => PROFILES.some((p) => p.value === value);
 
-function toggleClass(active: boolean, index: number, count: number) {
-  return [
-    active ? 'bg-blue-100' : 'bg-white',
-    index === 0 ? 'rounded-l-md' : '-ml-px',
-    index === count - 1 ? 'rounded-r-md' : '',
-  ].join(' ');
-}
+const segmentClass = (active: boolean) => (active ? 'segment segment-active' : 'segment');
 
 function toSources(files: FileDTO[]): CheckSource[] {
   return files.map((model) => ({
@@ -100,10 +94,10 @@ export class PackageCheck extends Component<{
   }
 
   get profiles() {
-    return PROFILES.map((p, i) => ({ ...p, class: toggleClass(p.value === this.profile, i, PROFILES.length) }));
+    return PROFILES.map((p) => ({ ...p, class: segmentClass(p.value === this.profile) }));
   }
   get filters() {
-    return FILTERS.map((f, i) => ({ ...f, class: toggleClass(f.value === this.filter, i, FILTERS.length) }));
+    return FILTERS.map((f) => ({ ...f, class: segmentClass(f.value === this.filter) }));
   }
   get errorCount() {
     return this.findings?.filter((f) => f.severity === 'error').length ?? 0;
@@ -152,7 +146,7 @@ export class PackageCheck extends Component<{
       group.items.push({
         key: finding.code,
         label: finding.severity === 'error' ? t.severity_error : t.severity_warning,
-        class: finding.severity === 'error' ? 'text-red-700' : 'text-yellow-700',
+        class: finding.severity === 'error' ? 'font-medium text-red-700' : 'font-medium text-amber-700',
         title: message.title,
         hint: message.hint,
         source: ruleSourceText(finding.code),
@@ -232,20 +226,19 @@ export class PackageCheck extends Component<{
 
   <template>
     <div class='p-3'>
-      <p class='text-sm text-gray-700' data-test-check-intro>{{t.package_check_intro}}</p>
-      <details class='mt-2 text-sm text-gray-700' data-test-check-help>
-        <summary class='cursor-pointer font-semibold'>{{t.help_title}}</summary>
+      <p class='text-sm text-slate-700' data-test-check-intro>{{t.package_check_intro}}</p>
+      <details class='mt-2 text-sm text-slate-700' data-test-check-help>
+        <summary class='cursor-pointer font-medium text-brand-700'>{{t.help_title}}</summary>
         <p class='mt-1'>{{t.help_checked}}</p>
         <p class='mt-1'>{{t.help_not_checked}}</p>
       </details>
       <div class='mt-3 flex flex-wrap items-center gap-2'>
-        <span class='text-gray-700'>{{t.package_check_profile}}:</span>
-        <div class='isolate flex rounded-md shadow-sm'>
+        <span class='text-sm text-slate-700'>{{t.package_check_profile}}:</span>
+        <div class='segmented'>
           {{#each this.profiles as |p|}}
             <button
               type='button'
               data-test-profile={{p.value}}
-              class='relative inline-flex items-center px-3 py-1 text-sm font-semibold text-gray-900 ring-1 ring-inset ring-gray-300 hover:bg-blue-200 focus:z-10'
               class={{p.class}}
               {{on 'click' (fn this.selectProfile p.value)}}
             >{{p.label}}</button>
@@ -255,28 +248,27 @@ export class PackageCheck extends Component<{
       <button
         type='button'
         data-test-check-package
-        class='mt-3 rounded w-full bg-slate-950 px-2 py-2 font-semibold text-white shadow hover:bg-slate-700 disabled:opacity-50'
+        class='btn btn-primary btn-lg mt-4'
         disabled={{this.isChecking}}
         {{on 'click' this.onCheck}}
       >{{if this.isChecking t.package_check_running t.package_check_run}}</button>
 
       {{#if this.checkError}}
-        <p role='alert' class='mt-2 text-sm text-red-700' data-test-check-error>{{this.checkError}}</p>
+        <p role='alert' class='notice notice-error mt-2' data-test-check-error>{{this.checkError}}</p>
       {{/if}}
 
       {{#if this.isStale}}
-        <p class='mt-2 text-sm text-yellow-800'>{{t.package_check_stale}}</p>
+        <p class='notice notice-warn mt-2'>{{t.package_check_stale}}</p>
       {{/if}}
 
       {{#if this.isChecked}}
         <p class='mt-3 font-semibold' data-test-check-summary>{{this.summary}}</p>
         {{#if this.hasFindings}}
-          <div class='mt-2 isolate flex rounded-md shadow-sm'>
+          <div class='segmented mt-2'>
             {{#each this.filters as |f|}}
               <button
                 type='button'
                 data-test-filter={{f.value}}
-                class='relative inline-flex justify-center items-center flex-grow px-3 py-1 text-sm font-semibold text-gray-900 ring-1 ring-inset ring-gray-300 hover:bg-blue-200 focus:z-10'
                 class={{f.class}}
                 {{on 'click' (fn this.selectFilter f.value)}}
               >{{f.label}}</button>
@@ -291,13 +283,13 @@ export class PackageCheck extends Component<{
                     <li class='text-sm' data-test-finding={{item.key}}>
                       <span class={{item.class}}>{{item.label}}:</span>
                       {{item.title}}.
-                      <span class='text-gray-700'>{{item.hint}}</span>
-                      <span class='block text-xs text-gray-500'>{{item.source}}</span>
+                      <span class='text-slate-700'>{{item.hint}}</span>
+                      <span class='block text-xs text-slate-500'>{{item.source}}</span>
                       {{#if item.canMarkScanned}}
                         <button
                           type='button'
                           data-test-mark-scanned
-                          class='mt-1 rounded px-2 py-0.5 text-xs ring-1 ring-inset ring-gray-300 hover:bg-blue-200'
+                          class='btn btn-secondary mt-1 px-2 py-0.5 text-xs'
                           {{on 'click' (fn this.markScanned group.path)}}
                         >{{t.package_check_mark_scanned}}</button>
                       {{/if}}
@@ -308,11 +300,11 @@ export class PackageCheck extends Component<{
             {{/each}}
           </ul>
         {{else}}
-          <p class='mt-2 text-green-700'>{{t.package_check_no_findings}}</p>
+          <p class='notice notice-ok mt-2'>{{t.package_check_no_findings}}</p>
         {{/if}}
         {{#if this.hasScanned}}
           <div class='mt-3 text-sm' data-test-scanned-list>
-            <p class='text-gray-700'>{{t.package_check_scanned_list}}:</p>
+            <p class='text-slate-700'>{{t.package_check_scanned_list}}:</p>
             <ul class='mt-1 ml-4 space-y-1'>
               {{#each this.scannedItems key='path' as |item|}}
                 <li class='break-all' data-test-scanned={{item.path}}>
@@ -320,7 +312,7 @@ export class PackageCheck extends Component<{
                   <button
                     type='button'
                     data-test-unmark-scanned
-                    class='ml-2 rounded px-2 py-0.5 text-xs ring-1 ring-inset ring-gray-300 hover:bg-blue-200'
+                    class='btn btn-secondary ml-2 px-2 py-0.5 text-xs'
                     {{on 'click' (fn this.unmarkScanned item.path)}}
                   >{{t.package_check_unmark_scanned}}</button>
                 </li>
@@ -330,34 +322,34 @@ export class PackageCheck extends Component<{
         {{/if}}
 
         <section class='mt-6' data-test-export>
-          <h3 class='font-semibold'>{{t.report_export_title}}</h3>
-          <p class='mt-1 text-sm text-gray-500'>{{t.report_export_note}}</p>
+          <h3 class='border-t border-slate-200 pt-4 text-sm font-semibold uppercase tracking-wide text-slate-600'>{{t.report_export_title}}</h3>
+          <p class='mt-1 text-sm text-slate-500'>{{t.report_export_note}}</p>
           {{#if this.missingCrc32}}
-            <p class='mt-1 text-sm text-yellow-800' data-test-export-missing-crc>{{this.missingCrc32}}</p>
+            <p class='notice notice-warn mt-2' data-test-export-missing-crc>{{this.missingCrc32}}</p>
           {{/if}}
           <div class='mt-2 flex flex-wrap gap-2'>
             {{#each this.exports as |e|}}
               <button
                 type='button'
                 data-test-export-button={{e.kind}}
-                class='rounded px-3 py-1 text-sm font-semibold text-gray-900 ring-1 ring-inset ring-gray-300 hover:bg-blue-200 disabled:opacity-50'
+                class='btn btn-secondary'
                 disabled={{this.isExporting}}
                 {{on 'click' (fn this.onExport e.kind)}}
               >{{if e.running t.report_export_running e.label}}</button>
             {{/each}}
           </div>
           {{#if this.exportError}}
-            <p class='mt-2 text-sm text-red-700' data-test-export-error>{{this.exportError}}</p>
+            <p class='notice notice-error mt-2' data-test-export-error>{{this.exportError}}</p>
           {{/if}}
         </section>
 
         <section class='mt-6' data-test-signatures>
-          <h3 class='font-semibold'>{{t.signatures_title}}</h3>
-          <p class='mt-1 text-sm text-gray-500' data-test-signatures-note>{{t.signatures_note}}</p>
+          <h3 class='border-t border-slate-200 pt-4 text-sm font-semibold uppercase tracking-wide text-slate-600'>{{t.signatures_title}}</h3>
+          <p class='mt-1 text-sm text-slate-500' data-test-signatures-note>{{t.signatures_note}}</p>
           <p class='mt-2 text-sm' data-test-signatures-summary>{{this.signatureSummary}}</p>
           <table class='mt-2 w-full text-sm border-collapse'>
             <thead>
-              <tr class='text-left text-gray-700'>
+              <tr class='text-left text-slate-700'>
                 <th class='border-b py-1 pr-2'>{{t.signatures_column_file}}</th>
                 <th class='border-b py-1 pr-2'>{{t.signatures_column_signature}}</th>
                 <th class='border-b py-1'>{{t.signatures_column_signers}}</th>
@@ -374,7 +366,7 @@ export class PackageCheck extends Component<{
                       {{#each row.signatures key='name' as |sig|}}
                         <div>{{sig.name}}</div>
                       {{/each}}
-                      {{#if row.count}}<div class='text-xs text-gray-500'>{{row.count}}</div>{{/if}}
+                      {{#if row.count}}<div class='text-xs text-slate-500'>{{row.count}}</div>{{/if}}
                     </td>
                     <td class='border-b py-1'>
                       {{#each row.signatures key='name' as |sig|}}

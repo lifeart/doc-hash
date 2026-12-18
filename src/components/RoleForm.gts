@@ -75,11 +75,9 @@ export class RoleForm extends Component<{
   <template>
     <div>
       {{#if (not @users.length)}}
-        <div
-          class='mt-4 ml-4 text-orange-500'
-        >{{t.specify_role_and_surname}}</div>
+        <p class='notice notice-warn mx-3 mt-3'>{{t.specify_role_and_surname}}</p>
       {{/if}}
-      <ul role='list' class='divide-y divide-gray-200 m-4'>
+      <ul role='list' class='mx-3 my-2 divide-y divide-slate-200'>
         {{#each @users as |user|}}
           <RoleList
             @user={{user}}
@@ -95,7 +93,7 @@ export class RoleForm extends Component<{
         <form class='flex flex-wrap justify-between py-2' data-test-signer-from-directory {{on 'submit' this.onAddPerson}}>
           <div class='w-full md:w-2/5 px-4 mb-4 md:mb-0'>
             <select
-              class='bg-white border-2 border-gray-200 text-black w-full p-2 rounded-md'
+              class='field'
               aria-label={{t.signers_from_directory}}
               data-test-signer-person
               {{on 'change' this.setPerson}}
@@ -110,7 +108,6 @@ export class RoleForm extends Component<{
             <Input
               type='text'
               placeholder={{t.role}}
-              class='border-gray-200'
               list='roles_list'
               @value={{this.personRole}}
               {{on 'input' this.setPersonRole}}
@@ -118,13 +115,13 @@ export class RoleForm extends Component<{
           </div>
           <div class='w-full md:w-1/5 px-4'>
             <button
-              class='rounded bg-white p-3 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 w-full disabled:opacity-50'
+              class='btn btn-secondary h-full w-full'
               type='submit'
               disabled={{this.isPersonFormInvalid}}
             >{{t.add}}</button>
           </div>
         </form>
-        <div class='px-4 text-sm text-gray-500'>{{t.signers_quick}}</div>
+        <div class='px-4 text-sm text-slate-500'>{{t.signers_quick}}</div>
       {{/if}}
 
       <div class='py-2'>
@@ -133,11 +130,6 @@ export class RoleForm extends Component<{
             <Input
               type='text'
               placeholder={{t.role}}
-              class={{if
-                (not this.role.length)
-                'border-orange-200'
-                'border-blue-400'
-              }}
               list='roles_list'
               id='roles-list'
               @value={{this.role}}
@@ -154,24 +146,13 @@ export class RoleForm extends Component<{
             <Input
               type='text'
               placeholder={{t.surname}}
-              class={{if
-                (not this.lastName.length)
-                'border-orange-200'
-                'border-blue-400'
-              }}
               @value={{this.lastName}}
               required={{true}}
               {{on 'input' this.setLastName}}
             />
           </div>
           <div class='w-full md:w-1/5 px-4'>
-            <div class='d-grid'>
-              <button
-                class='rounded bg-white p-3 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 w-full'
-                class={{if this.isFormInvalid 'btn-secondary' 'btn-primary'}}
-                type='submit'
-              >{{t.add}}</button>
-            </div>
+            <button class='btn btn-secondary h-full w-full' type='submit'>{{t.add}}</button>
           </div>
         </form>
       </div>
