@@ -132,10 +132,10 @@ export class PeopleDirectory extends Component<{
                 {{#if row.src}}
                   <img src={{row.src}} alt={{t.facsimile_alt}} title={{t.people_has_facsimile}} class='h-8 max-w-[8rem] object-contain' />
                 {{/if}}
-                <div class='flex gap-1 text-sm'>
-                  <button type='button' class='btn btn-secondary btn-sm' {{on 'click' (fn this.edit row.person)}}>{{t.people_edit}}</button>
-                  <button type='button' class='btn btn-secondary btn-sm' {{on 'click' (fn this.toggleInactive row.person)}}>{{row.toggleLabel}}</button>
-                  <button type='button' class='btn btn-danger btn-sm' {{on 'click' (fn this.remove row.person)}}>{{t.people_delete}}</button>
+                <div class='flex flex-wrap gap-2'>
+                  <button type='button' class='btn btn-secondary' {{on 'click' (fn this.edit row.person)}}>{{t.people_edit}}</button>
+                  <button type='button' class='btn btn-secondary' {{on 'click' (fn this.toggleInactive row.person)}}>{{row.toggleLabel}}</button>
+                  <button type='button' class='btn btn-danger' {{on 'click' (fn this.remove row.person)}}>{{t.people_delete}}</button>
                 </div>
               </div>
             {{/if}}
