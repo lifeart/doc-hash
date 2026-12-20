@@ -12,7 +12,7 @@
 
 @layer components {
   .btn {
-    @apply inline-flex items-center justify-center gap-1 rounded border px-3 py-1.5 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex h-10 items-center justify-center gap-1 whitespace-nowrap rounded border px-4 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-primary {
     @apply border-brand-700 bg-brand-700 text-white hover:bg-brand-800;
@@ -23,17 +23,30 @@
   .btn-danger {
     @apply border-slate-300 bg-white text-red-700 hover:bg-red-50;
   }
+  .btn-sm {
+    @apply h-8 px-3;
+  }
   .btn-lg {
-    @apply w-full py-2.5 text-base;
+    @apply h-11 w-full text-base;
   }
   .field {
-    @apply block w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-brand-600 focus:outline-none focus:ring-1 focus:ring-brand-600;
+    @apply block h-10 w-full rounded border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder-slate-400 focus:border-brand-600 focus:outline-none focus:ring-1 focus:ring-brand-600;
   }
   .field-sm {
-    @apply rounded border border-slate-300 bg-white px-2 py-1 text-sm focus:border-brand-600 focus:outline-none focus:ring-1 focus:ring-brand-600;
+    @apply h-8 rounded border border-slate-300 bg-white px-2 text-sm text-slate-900 focus:border-brand-600 focus:outline-none focus:ring-1 focus:ring-brand-600;
   }
   .file-field {
-    @apply block w-full text-sm text-slate-700 file:mr-3 file:cursor-pointer file:rounded file:border file:border-solid file:border-slate-300 file:bg-white file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-slate-800 hover:file:bg-slate-50;
+    @apply block w-full text-sm text-slate-700 file:mr-3 file:cursor-pointer file:rounded file:border file:border-solid file:border-slate-300 file:bg-white file:h-10 file:px-4 file:text-sm file:font-medium file:text-slate-800 hover:file:bg-slate-50;
+  }
+  textarea.field {
+    @apply h-auto py-2;
+  }
+  select.field,
+  select.field-sm {
+    @apply appearance-none bg-no-repeat pr-8;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%2364748b'%3E%3Cpath fill-rule='evenodd' d='M5.23 7.21a.75.75 0 011.06.02L10 11.17l3.71-3.94a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z' clip-rule='evenodd'/%3E%3C/svg%3E");
+    background-position: right 0.5rem center;
+    background-size: 1rem;
   }
   .checkbox {
     @apply h-4 w-4 rounded border-slate-400 accent-brand-700;
@@ -54,7 +67,7 @@
     @apply inline-flex overflow-hidden rounded border border-slate-300;
   }
   .segment {
-    @apply border-l border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-700 first:border-l-0 hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-600;
+    @apply border-l border-slate-300 inline-flex h-[38px] items-center bg-white px-3 text-sm text-slate-700 first:border-l-0 hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-600;
   }
   .segment-active {
     @apply bg-brand-700 text-white hover:bg-brand-700;

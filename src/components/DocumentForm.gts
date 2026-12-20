@@ -33,71 +33,59 @@ export class DocumentForm extends Component<{
   };
 
   <template>
-    <div>
-      <div class='flex'>
-        <div class='flex-auto p-4'>
-          <Label @for='object-name'>{{t.object_name}}:</Label>
-          <Input
-            type='text'
-            id='object-name'
-            @value={{@objectName}}
-            {{on 'input' (fn this.onChange 'objectName')}}
-          />
-        </div>
+    <div class='grid gap-4 md:grid-cols-2'>
+      <div class='md:col-span-2'>
+        <Label @for='object-name'>{{t.object_name}}:</Label>
+        <Input
+          type='text'
+          id='object-name'
+          @value={{@objectName}}
+          {{on 'input' (fn this.onChange 'objectName')}}
+        />
       </div>
-      <div class='flex'>
-        <div class='flex-auto p-4'>
-          <Label @for='designation'>{{t.designation}}:</Label>
-          <Input
-            type='text'
-            id='designation'
-            @value={{@designation}}
-            {{on 'input' (fn this.onChange 'designation')}}
-          />
-        </div>
+      <div class='md:col-span-2'>
+        <Label @for='designation'>{{t.designation}}:</Label>
+        <Input
+          type='text'
+          id='designation'
+          @value={{@designation}}
+          {{on 'input' (fn this.onChange 'designation')}}
+        />
       </div>
-
-      <div class='flex'>
-        <div class='flex-auto p-4'>
-          <Label @for='document-name'>{{t.document_name}}:</Label>
-          <textarea
-            id='document-name'
-            value={{@documentName}}
-            class='field'
-            rows='2'
-            {{on 'input' (fn this.onChange 'documentName')}}
-          ></textarea>
-        </div>
+      <div class='md:col-span-2'>
+        <Label @for='document-name'>{{t.document_name}}:</Label>
+        <textarea
+          id='document-name'
+          value={{@documentName}}
+          class='field'
+          rows='2'
+          {{on 'input' (fn this.onChange 'documentName')}}
+        ></textarea>
       </div>
-
-      <div class='flex flex-wrap'>
-        <div class='w-full md:w-1/2 p-4'>
-          <Label @for='version'>{{t.serial_number}}:</Label>
-          <Input
-            type='number'
-            min='0'
-            max='99999999'
-            step='1'
-            id='version'
-            @value={{@serialNumber}}
-            {{on 'input' (fn this.onChange 'serialNumber')}}
-          />
-        </div>
-
-        <div class='w-full md:w-1/2 p-4'>
-          <Label @for='last-change-number'>{{t.last_change_number}}:</Label>
-          <Input
-            type='number'
-            min='1'
-            max='9999'
-            step='1'
-            id='last-change-number'
-            @value={{@lastChangeNumber}}
-            {{on 'input' (fn this.onChange 'lastChangeNumber')}}
-          />
-        </div>
+      <div>
+        <Label @for='version'>{{t.serial_number}}:</Label>
+        <Input
+          type='number'
+          min='0'
+          max='99999999'
+          step='1'
+          id='version'
+          @value={{@serialNumber}}
+          {{on 'input' (fn this.onChange 'serialNumber')}}
+        />
       </div>
-
+      <div>
+        <Label @for='last-change-number'>{{t.last_change_number}}:</Label>
+        <Input
+          type='number'
+          min='1'
+          max='9999'
+          step='1'
+          id='last-change-number'
+          @value={{@lastChangeNumber}}
+          {{on 'input' (fn this.onChange 'lastChangeNumber')}}
+        />
+      </div>
     </div>
   </template>
 }

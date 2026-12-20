@@ -122,7 +122,7 @@ export class RoleList extends Component<{
             <button
               type='button'
               title={{t.signers_save_to_directory_title}}
-              class='btn btn-secondary px-2 py-0.5 text-xs'
+              class='btn btn-secondary btn-sm'
               {{on 'click' this.saveToDirectory}}
             >{{t.signers_save_to_directory}}</button>
           {{/if}}

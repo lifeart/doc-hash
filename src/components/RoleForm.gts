@@ -75,9 +75,9 @@ export class RoleForm extends Component<{
   <template>
     <div>
       {{#if (not @users.length)}}
-        <p class='notice notice-warn mx-3 mt-3'>{{t.specify_role_and_surname}}</p>
+        <p class='notice notice-warn'>{{t.specify_role_and_surname}}</p>
       {{/if}}
-      <ul role='list' class='mx-3 my-2 divide-y divide-slate-200'>
+      <ul role='list' class='divide-y divide-slate-200'>
         {{#each @users as |user|}}
           <RoleList
             @user={{user}}
@@ -90,8 +90,8 @@ export class RoleForm extends Component<{
       </ul>
 
       {{#if this.hasPeople}}
-        <form class='flex flex-wrap justify-between py-2' data-test-signer-from-directory {{on 'submit' this.onAddPerson}}>
-          <div class='w-full md:w-2/5 px-4 mb-4 md:mb-0'>
+        <form class='mt-4 grid gap-3 md:grid-cols-[2fr_2fr_1fr]' data-test-signer-from-directory {{on 'submit' this.onAddPerson}}>
+          <div>
             <select
               class='field'
               aria-label={{t.signers_from_directory}}
@@ -104,7 +104,7 @@ export class RoleForm extends Component<{
               {{/each}}
             </select>
           </div>
-          <div class='w-full md:w-2/5 px-4 mb-4 md:mb-0'>
+          <div>
             <Input
               type='text'
               placeholder={{t.role}}
@@ -113,50 +113,47 @@ export class RoleForm extends Component<{
               {{on 'input' this.setPersonRole}}
             />
           </div>
-          <div class='w-full md:w-1/5 px-4'>
+          <div>
             <button
-              class='btn btn-secondary h-full w-full'
+              class='btn btn-secondary w-full'
               type='submit'
               disabled={{this.isPersonFormInvalid}}
             >{{t.add}}</button>
           </div>
         </form>
-        <div class='px-4 text-sm text-slate-500'>{{t.signers_quick}}</div>
+        <p class='mt-1 text-sm text-slate-500'>{{t.signers_quick}}</p>
       {{/if}}
 
-      <div class='py-2'>
-        <form class='flex flex-wrap justify-between' {{on 'submit' this.onAdd}}>
-          <div class='w-full md:w-2/5 px-4 mb-4 md:mb-0'>
-            <Input
-              type='text'
-              placeholder={{t.role}}
-              list='roles_list'
-              id='roles-list'
-              @value={{this.role}}
-              required={{true}}
-              {{on 'input' this.setRole}}
-            />
-            <datalist id='roles_list'>
-              {{#each roles as |role|}}
-                <option value={{role.value}}>{{role.label}}</option>
-              {{/each}}
-            </datalist>
-          </div>
-          <div class='w-full md:w-2/5 px-4 mb-4 md:mb-0'>
-            <Input
-              type='text'
-              placeholder={{t.surname}}
-              @value={{this.lastName}}
-              required={{true}}
-              {{on 'input' this.setLastName}}
-            />
-          </div>
-          <div class='w-full md:w-1/5 px-4'>
-            <button class='btn btn-secondary h-full w-full' type='submit'>{{t.add}}</button>
-          </div>
-        </form>
-      </div>
-
+      <form class='mt-4 grid gap-3 md:grid-cols-[2fr_2fr_1fr]' {{on 'submit' this.onAdd}}>
+        <div>
+          <Input
+            type='text'
+            placeholder={{t.role}}
+            list='roles_list'
+            id='roles-list'
+            @value={{this.role}}
+            required={{true}}
+            {{on 'input' this.setRole}}
+          />
+          <datalist id='roles_list'>
+            {{#each roles as |role|}}
+              <option value={{role.value}}>{{role.label}}</option>
+            {{/each}}
+          </datalist>
+        </div>
+        <div>
+          <Input
+            type='text'
+            placeholder={{t.surname}}
+            @value={{this.lastName}}
+            required={{true}}
+            {{on 'input' this.setLastName}}
+          />
+        </div>
+        <div>
+          <button class='btn btn-secondary w-full' type='submit'>{{t.add}}</button>
+        </div>
+      </form>
     </div>
   </template>
 }

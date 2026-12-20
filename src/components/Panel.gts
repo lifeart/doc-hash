@@ -32,7 +32,7 @@ export class Panel extends Component<{
       </h2>
       {{#if (has-block 'default')}}
         {{#if this.isExpanded}}
-          <div class='px-2 pb-3'>
+          <div class='px-5 pb-5'>
             {{yield}}
           </div>
         {{/if}}

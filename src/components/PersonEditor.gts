@@ -139,25 +139,28 @@ export class PersonEditor extends Component<{
     );
   };
   <template>
-    <form class='m-4 rounded border border-slate-200 bg-slate-50 p-4' {{on 'submit' this.save}}>
-      <div class='grid gap-2 md:grid-cols-2'>
-        <label class='text-sm text-slate-700'>{{t.people_last_name}} *
+    <form class='mt-3 rounded border border-slate-200 bg-slate-50 p-4' {{on 'submit' this.save}}>
+      <div class='grid gap-4 md:grid-cols-2'>
+        <label class='block'>
+          <span class='mb-1 block text-sm font-medium text-slate-700'>{{t.people_last_name}} *</span>
           <Input
             @value={{this.lastName}}
             class={{if this.lastNameMissing 'border-red-400' ''}}
             {{on 'input' (fn this.setField 'lastName')}}
           />
         </label>
-        <label class='text-sm text-slate-700'>{{t.people_initials}}
-          <Input @value={{this.initials}} class='border-slate-200' {{on 'input' (fn this.setField 'initials')}} />
+        <label class='block'>
+          <span class='mb-1 block text-sm font-medium text-slate-700'>{{t.people_initials}}</span>
+          <Input @value={{this.initials}} {{on 'input' (fn this.setField 'initials')}} />
         </label>
-        <label class='text-sm text-slate-700'>{{t.people_position}}
-          <Input @value={{this.position}} class='border-slate-200' {{on 'input' (fn this.setField 'position')}} />
+        <label class='block'>
+          <span class='mb-1 block text-sm font-medium text-slate-700'>{{t.people_position}}</span>
+          <Input @value={{this.position}} {{on 'input' (fn this.setField 'position')}} />
         </label>
-        <label class='text-sm text-slate-700'>{{t.people_default_role}}
+        <label class='block'>
+          <span class='mb-1 block text-sm font-medium text-slate-700'>{{t.people_default_role}}</span>
           <Input
             @value={{this.defaultRole}}
-            class='border-slate-200'
             list='people_roles_list'
             {{on 'input' (fn this.setField 'defaultRole')}}
           />
@@ -172,7 +175,7 @@ export class PersonEditor extends Component<{
         <p role='alert' class='mt-1 text-sm text-red-700'>{{t.people_last_name_required}}</p>
       {{/if}}
 
-      <fieldset class='mt-3'>
+      <fieldset class='mt-4'>
         <legend class='text-sm font-semibold text-slate-900'>{{t.facsimile_title}}</legend>
         <p class='mt-1 text-sm text-slate-600'>{{t.facsimile_disclaimer}}</p>
         <div class='mt-2 flex flex-wrap items-center gap-2'>
@@ -210,10 +213,10 @@ export class PersonEditor extends Component<{
         {{/if}}
         {{#if this.hasFacsimile}}
           <div class='mt-3'>
-            <label class='text-sm text-slate-700'>{{t.facsimile_scale}}: {{this.scaleLabel}}
+            <label class='block text-sm font-medium text-slate-700'>{{t.facsimile_scale}}: {{this.scaleLabel}}
               <input
                 type='range'
-                class='block w-64 accent-brand-700'
+                class='mt-1 block w-64 accent-brand-700'
                 {{! пределы — SCALE_MIN и SCALE_MAX в people/fit.ts }}
                 min='50'
                 max='150'
@@ -239,7 +242,7 @@ export class PersonEditor extends Component<{
         {{/if}}
       </fieldset>
 
-      <div class='mt-3 flex gap-2'>
+      <div class='mt-4 flex gap-2'>
         <button
           type='submit'
           class='btn btn-primary'

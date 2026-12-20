@@ -27,12 +27,12 @@ export class UpdatePrompt extends Component<{
         <div class='mt-2 flex justify-end gap-2'>
           <button
             type='button'
-            class='btn btn-secondary'
+            class='btn btn-secondary btn-sm'
             {{on 'click' this.onLater}}
           >{{t.pwa_update_later}}</button>
           <button
             type='button'
-            class='btn btn-primary'
+            class='btn btn-primary btn-sm'
             data-test-pwa-update-now
             {{on 'click' this.onUpdate}}
           >{{t.pwa_update_now}}</button>

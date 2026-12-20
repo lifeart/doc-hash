@@ -225,7 +225,7 @@ export class PackageCheck extends Component<{
   };
 
   <template>
-    <div class='p-3'>
+    <div>
       <p class='text-sm text-slate-700' data-test-check-intro>{{t.package_check_intro}}</p>
       <details class='mt-2 text-sm text-slate-700' data-test-check-help>
         <summary class='cursor-pointer font-medium text-brand-700'>{{t.help_title}}</summary>
@@ -289,7 +289,7 @@ export class PackageCheck extends Component<{
                         <button
                           type='button'
                           data-test-mark-scanned
-                          class='btn btn-secondary mt-1 px-2 py-0.5 text-xs'
+                          class='btn btn-secondary btn-sm mt-1'
                           {{on 'click' (fn this.markScanned group.path)}}
                         >{{t.package_check_mark_scanned}}</button>
                       {{/if}}
@@ -312,7 +312,7 @@ export class PackageCheck extends Component<{
                   <button
                     type='button'
                     data-test-unmark-scanned
-                    class='btn btn-secondary ml-2 px-2 py-0.5 text-xs'
+                    class='btn btn-secondary btn-sm ml-2'
                     {{on 'click' (fn this.unmarkScanned item.path)}}
                   >{{t.package_check_unmark_scanned}}</button>
                 </li>

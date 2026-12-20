@@ -108,12 +108,12 @@ export class PeopleDirectory extends Component<{
     }
   };
   <template>
-    <div class='pb-2'>
-      <p class='mx-4 text-sm text-slate-600'>{{t.people_intro}}</p>
+    <div>
+      <p class='text-sm text-slate-600'>{{t.people_intro}}</p>
       {{#if this.isEmpty}}
-        <p class='mx-4 mt-3 text-sm text-slate-500'>{{t.people_empty}}</p>
+        <p class='mt-3 text-sm text-slate-500'>{{t.people_empty}}</p>
       {{/if}}
-      <ul role='list' class='m-4 divide-y divide-slate-200'>
+      <ul role='list' class='mt-3 divide-y divide-slate-200'>
         {{#each this.rows as |row|}}
           <li class='py-2' data-test-person-row>
             {{#if row.isEditing}}
@@ -133,9 +133,9 @@ export class PeopleDirectory extends Component<{
                   <img src={{row.src}} alt={{t.facsimile_alt}} title={{t.people_has_facsimile}} class='h-8 max-w-[8rem] object-contain' />
                 {{/if}}
                 <div class='flex gap-1 text-sm'>
-                  <button type='button' class='btn btn-secondary px-2 py-1' {{on 'click' (fn this.edit row.person)}}>{{t.people_edit}}</button>
-                  <button type='button' class='btn btn-secondary px-2 py-1' {{on 'click' (fn this.toggleInactive row.person)}}>{{row.toggleLabel}}</button>
-                  <button type='button' class='btn btn-danger px-2 py-1' {{on 'click' (fn this.remove row.person)}}>{{t.people_delete}}</button>
+                  <button type='button' class='btn btn-secondary btn-sm' {{on 'click' (fn this.edit row.person)}}>{{t.people_edit}}</button>
+                  <button type='button' class='btn btn-secondary btn-sm' {{on 'click' (fn this.toggleInactive row.person)}}>{{row.toggleLabel}}</button>
+                  <button type='button' class='btn btn-danger btn-sm' {{on 'click' (fn this.remove row.person)}}>{{t.people_delete}}</button>
                 </div>
               </div>
             {{/if}}
@@ -146,12 +146,12 @@ export class PeopleDirectory extends Component<{
         <PersonEditor @person={{null}} @onSave={{this.save}} @onCancel={{this.cancel}} />
       {{/if}}
       {{#if this.message}}
-        <p role='status' class='notice notice-ok mx-4 mt-2'>{{this.message}}</p>
+        <p role='status' class='notice notice-ok mt-3'>{{this.message}}</p>
       {{/if}}
       {{#if this.error}}
-        <p role='alert' class='notice notice-error mx-4 mt-2'>{{this.error}}</p>
+        <p role='alert' class='notice notice-error mt-3'>{{this.error}}</p>
       {{/if}}
-      <div class='mx-4 mt-3 flex flex-wrap gap-2 text-sm'>
+      <div class='mt-4 flex flex-wrap gap-2'>
         {{#if this.isIdle}}
           <button
             type='button'

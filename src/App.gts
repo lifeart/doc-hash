@@ -413,7 +413,7 @@ export default class App extends Component {
                 @title={{file.relativePath}}
                 @onRemove={{fn this.onRemoveFile file}}
               >
-                <p role='alert' class='notice notice-error mx-3 mb-1'>{{file.hashError}}</p>
+                <p role='alert' class='notice notice-error'>{{file.hashError}}</p>
               </Panel>
             {{else}}
               <Panel
@@ -441,7 +441,7 @@ export default class App extends Component {
 
           <Panel @title={{t.people_title}} class='mt-4' @isInnitiallyExpanded={{false}}>
             {{#if this.peopleWarning}}
-              <p role='alert' class='notice notice-warn mx-3 mb-2'>{{this.peopleWarning}}</p>
+              <p role='alert' class='notice notice-warn mb-3'>{{this.peopleWarning}}</p>
             {{/if}}
             <PeopleDirectory @people={{this.people}} @onChange={{this.onPeopleChange}} />
           </Panel>

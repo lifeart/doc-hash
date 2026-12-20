@@ -81,7 +81,7 @@ export class FileForm extends Component<{
     }
   };
   <template>
-    <div class='p-3'>
+    <div>
       <div
         class={{this.dropZoneClass}}
         {{on 'dragenter' this.onDragEnter}}
