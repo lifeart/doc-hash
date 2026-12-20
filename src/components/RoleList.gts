@@ -72,61 +72,61 @@ export class RoleList extends Component<{
     this.args.onSaveToDirectory?.(this.args.user);
   };
   <template>
-    <li class='py-2' data-test-signer-row>
-      <div class='flex justify-between'>
-        <div class='flex-auto pr-4 w-2/5'>{{@user.role}}</div>
-        <div class='flex-auto pr-4 w-2/5'>
-          {{this.name}}
-          {{#if this.isInactive}}
-            <span class='ml-1 rounded bg-yellow-100 px-1 text-xs text-yellow-900'>{{t.signers_inactive_warning}}</span>
-          {{/if}}
-          {{#if this.isMissing}}
-            <span class='ml-1 rounded bg-gray-100 px-1 text-xs text-gray-600'>{{t.signers_person_missing}}</span>
-          {{/if}}
-        </div>
-        <div class='flex-auto px-4'>
-          <button
-            type='button'
-            title={{t.signers_remove}}
-            class='hover:bg-red-100 w-8 rounded text-gray hover:shadow border-2 hover:border-red-200 text-center'
-            {{on 'click' (fn @onRemove @user)}}
-          >×</button>
-        </div>
+    <li class='grid gap-3 py-3 md:grid-cols-[2fr_2fr_1fr] md:items-end' data-test-signer-row>
+      <div class='text-sm text-slate-600'>{{@user.role}}</div>
+      <div class='text-sm font-medium'>
+        {{this.name}}
+        {{#if this.isInactive}}
+          <span class='ml-1 rounded bg-amber-100 px-1 text-xs text-amber-900'>{{t.signers_inactive_warning}}</span>
+        {{/if}}
+        {{#if this.isMissing}}
+          <span class='ml-1 rounded bg-slate-100 px-1 text-xs text-slate-600'>{{t.signers_person_missing}}</span>
+        {{/if}}
+      </div>
+      <div class='text-right'>
+        <button
+          type='button'
+          title={{t.signers_remove}}
+          class='rounded px-2 text-lg leading-none text-slate-500 hover:bg-red-50 hover:text-red-700'
+          {{on 'click' (fn @onRemove @user)}}
+        >×</button>
       </div>
       {{#if this.canEdit}}
-        <div class='mt-1 flex flex-wrap items-center gap-3 text-sm text-gray-700'>
-          <label class='inline-flex items-center gap-1'>
-            {{t.signers_date}}:
-            <select class='rounded border border-gray-300 bg-white px-1 py-0.5' {{on 'change' this.setDateMode}}>
-              {{#each this.dateModes as |mode|}}
-                <option value={{mode.value}} selected={{mode.selected}}>{{mode.label}}</option>
-              {{/each}}
-            </select>
-          </label>
+        <label class='block'>
+          <span class='mb-1 block text-sm text-slate-600'>{{t.signers_date}}</span>
+          <select class='field' {{on 'change' this.setDateMode}}>
+            {{#each this.dateModes as |mode|}}
+              <option value={{mode.value}} selected={{mode.selected}}>{{mode.label}}</option>
+            {{/each}}
+          </select>
+        </label>
+        <div>
           {{#if this.isManualDate}}
             <input
               type='date'
-              class='rounded border border-gray-300 px-1 py-0.5'
+              class='field'
               aria-label={{t.signers_date}}
               value={{this.manualDate}}
               {{on 'change' this.setDate}}
             />
           {{/if}}
-          {{#if this.hasFacsimile}}
-            <label class='inline-flex items-center gap-1'>
-              <input type='checkbox' class='h-4 w-4' data-test-signer-facsimile checked={{this.facsimileChecked}} {{on 'change' this.setFacsimile}} />
-              {{t.signers_insert_facsimile}}
-            </label>
-          {{/if}}
+        </div>
+        <div>
           {{#if this.canSaveToDirectory}}
             <button
               type='button'
               title={{t.signers_save_to_directory_title}}
-              class='rounded px-2 py-0.5 ring-1 ring-gray-300 hover:bg-gray-50'
+              class='btn btn-secondary w-full'
               {{on 'click' this.saveToDirectory}}
             >{{t.signers_save_to_directory}}</button>
           {{/if}}
         </div>
+        {{#if this.hasFacsimile}}
+          <label class='inline-flex items-center gap-2 text-sm text-slate-700 md:col-span-3'>
+            <input type='checkbox' class='checkbox' data-test-signer-facsimile checked={{this.facsimileChecked}} {{on 'change' this.setFacsimile}} />
+            {{t.signers_insert_facsimile}}
+          </label>
+        {{/if}}
       {{/if}}
     </li>
   </template>

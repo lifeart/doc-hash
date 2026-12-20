@@ -1,6 +1,5 @@
 import { Component, tracked } from '@lifeart/gxt';
 import { t } from '@/utils/t';
-import { Input } from '@/components/Input';
 import { Label } from '@/components/Label';
 import {
   collectDropped,
@@ -41,8 +40,8 @@ export class FileForm extends Component<{
     target.value = '';
   };
   get dropZoneClass() {
-    return `mt-0 p-3 border-2 border-dashed rounded-md transition duration-300 ease-in-out ${
-      this.isDragOver ? 'border-blue-500 bg-blue-50' : 'border-gray-300'
+    return `rounded border-2 border-dashed p-4 transition-colors ${
+      this.isDragOver ? 'border-brand-600 bg-brand-50' : 'border-slate-300 bg-slate-50'
     }`;
   }
   onDragEnter = (e: Event) => {
@@ -82,7 +81,7 @@ export class FileForm extends Component<{
     }
   };
   <template>
-    <div class='p-3'>
+    <div>
       <div
         class={{this.dropZoneClass}}
         {{on 'dragenter' this.onDragEnter}}
@@ -90,30 +89,18 @@ export class FileForm extends Component<{
         {{on 'dragleave' this.onDragLeave}}
         {{on 'drop' this.onDrop}}
       >
-        <p class='mb-3 text-center text-gray-600'>{{this.dropZoneText}}</p>
+        <p class='mb-3 text-center text-sm text-slate-600'>{{this.dropZoneText}}</p>
         <Label @for='file'>{{t.specify_files}}:</Label>
-        <Input
-          type='file'
-          id='file'
-          multiple={{true}}
-          {{on 'change' this.onFileChange}}
-          @value={{''}}
-        />
+        <input type='file' id='file' class='file-field' multiple={{true}} {{on 'change' this.onFileChange}} />
         <div class='mt-3'>
           <Label @for='folder'>{{t.specify_folder}}:</Label>
-          <Input
-            type='file'
-            id='folder'
-            webkitdirectory='true'
-            {{on 'change' this.onFileChange}}
-            @value={{''}}
-          />
+          <input type='file' id='folder' class='file-field' webkitdirectory='true' {{on 'change' this.onFileChange}} />
         </div>
         {{#if this.failedMessage}}
-          <p class='mt-3 text-red-600'>{{this.failedMessage}}</p>
+          <p class='notice notice-error mt-3'>{{this.failedMessage}}</p>
         {{/if}}
       </div>
-      <div class='mt-6 d-flex flex-column align-items-start'>
+      <div class='mt-5'>
         <Label @for=''>{{t.checksum_calculation_algorithm}}:</Label>
         {{yield}}
       </div>

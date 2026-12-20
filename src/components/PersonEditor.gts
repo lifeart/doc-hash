@@ -139,25 +139,28 @@ export class PersonEditor extends Component<{
     );
   };
   <template>
-    <form class='m-4 rounded border border-gray-200 p-3' {{on 'submit' this.save}}>
-      <div class='grid gap-2 md:grid-cols-2'>
-        <label class='text-sm text-gray-700'>{{t.people_last_name}} *
+    <form class='mt-3 rounded border border-slate-200 bg-slate-50 p-4' {{on 'submit' this.save}}>
+      <div class='grid gap-4 md:grid-cols-2'>
+        <label class='block'>
+          <span class='mb-1 block text-sm font-medium text-slate-700'>{{t.people_last_name}} *</span>
           <Input
             @value={{this.lastName}}
-            class={{if this.lastNameMissing 'border-red-400' 'border-gray-200'}}
+            class={{if this.lastNameMissing 'border-red-400' ''}}
             {{on 'input' (fn this.setField 'lastName')}}
           />
         </label>
-        <label class='text-sm text-gray-700'>{{t.people_initials}}
-          <Input @value={{this.initials}} class='border-gray-200' {{on 'input' (fn this.setField 'initials')}} />
+        <label class='block'>
+          <span class='mb-1 block text-sm font-medium text-slate-700'>{{t.people_initials}}</span>
+          <Input @value={{this.initials}} {{on 'input' (fn this.setField 'initials')}} />
         </label>
-        <label class='text-sm text-gray-700'>{{t.people_position}}
-          <Input @value={{this.position}} class='border-gray-200' {{on 'input' (fn this.setField 'position')}} />
+        <label class='block'>
+          <span class='mb-1 block text-sm font-medium text-slate-700'>{{t.people_position}}</span>
+          <Input @value={{this.position}} {{on 'input' (fn this.setField 'position')}} />
         </label>
-        <label class='text-sm text-gray-700'>{{t.people_default_role}}
+        <label class='block'>
+          <span class='mb-1 block text-sm font-medium text-slate-700'>{{t.people_default_role}}</span>
           <Input
             @value={{this.defaultRole}}
-            class='border-gray-200'
             list='people_roles_list'
             {{on 'input' (fn this.setField 'defaultRole')}}
           />
@@ -172,31 +175,31 @@ export class PersonEditor extends Component<{
         <p role='alert' class='mt-1 text-sm text-red-700'>{{t.people_last_name_required}}</p>
       {{/if}}
 
-      <fieldset class='mt-3'>
-        <legend class='text-sm font-semibold text-gray-900'>{{t.facsimile_title}}</legend>
-        <p class='mt-1 rounded bg-yellow-50 px-3 py-2 text-sm text-yellow-900'>{{t.facsimile_disclaimer}}</p>
+      <fieldset class='mt-4'>
+        <legend class='text-sm font-semibold text-slate-900'>{{t.facsimile_title}}</legend>
+        <p class='mt-1 text-sm text-slate-600'>{{t.facsimile_disclaimer}}</p>
         <div class='mt-2 flex flex-wrap items-center gap-2'>
-          <label class='cursor-pointer rounded bg-white px-3 py-1 text-sm ring-1 ring-gray-300 hover:bg-gray-50'>
+          <label class='btn btn-secondary cursor-pointer'>
             {{t.facsimile_upload}}
             <input type='file' accept='image/png,image/jpeg' class='sr-only' {{on 'change' this.onFile}} />
           </label>
           <button
             type='button'
-            class='rounded bg-white px-3 py-1 text-sm ring-1 ring-gray-300 hover:bg-gray-50'
+            class='btn btn-secondary'
             {{on 'click' this.startDrawing}}
           >{{t.facsimile_draw}}</button>
           {{#if this.hasFacsimile}}
             <button
               type='button'
-              class='rounded bg-white px-3 py-1 text-sm text-red-700 ring-1 ring-gray-300 hover:bg-red-50'
+              class='btn btn-danger'
               {{on 'click' this.clearFacsimile}}
             >{{t.facsimile_remove}}</button>
           {{/if}}
         </div>
-        <label class='mt-2 inline-flex items-center gap-2 text-sm text-gray-700'>
+        <label class='mt-2 inline-flex items-center gap-2 text-sm text-slate-700'>
           <input
             type='checkbox'
-            class='h-4 w-4'
+            class='checkbox'
             checked={{this.removeBackground}}
             {{on 'change' this.toggleBackground}}
           />
@@ -206,14 +209,14 @@ export class PersonEditor extends Component<{
           <SignaturePad @onDone={{this.onDrawn}} @onCancel={{this.stopDrawing}} />
         {{/if}}
         {{#if this.error}}
-          <p role='alert' class='mt-2 rounded bg-red-50 px-3 py-2 text-sm text-red-800'>{{this.error}}</p>
+          <p role='alert' class='notice notice-error mt-2'>{{this.error}}</p>
         {{/if}}
         {{#if this.hasFacsimile}}
           <div class='mt-3'>
-            <label class='text-sm text-gray-700'>{{t.facsimile_scale}}: {{this.scaleLabel}}
+            <label class='block text-sm font-medium text-slate-700'>{{t.facsimile_scale}}: {{this.scaleLabel}}
               <input
                 type='range'
-                class='block w-64'
+                class='mt-1 block w-64 accent-brand-700'
                 {{! пределы — SCALE_MIN и SCALE_MAX в people/fit.ts }}
                 min='50'
                 max='150'
@@ -222,7 +225,7 @@ export class PersonEditor extends Component<{
                 {{on 'input' this.setScale}}
               />
             </label>
-            <p class='mt-2 text-sm text-gray-600'>{{t.facsimile_preview}}</p>
+            <p class='mt-2 text-sm text-slate-600'>{{t.facsimile_preview}}</p>
             <div
               class='mt-1 flex items-center justify-center border border-black bg-white'
               style.width={{this.boxWidth}}
@@ -239,15 +242,15 @@ export class PersonEditor extends Component<{
         {{/if}}
       </fieldset>
 
-      <div class='mt-3 flex gap-2'>
+      <div class='mt-4 flex gap-2'>
         <button
           type='submit'
-          class='rounded bg-slate-950 px-3 py-1 text-sm font-semibold text-white hover:bg-slate-700 disabled:opacity-50'
+          class='btn btn-primary'
           disabled={{this.busy}}
         >{{t.people_save}}</button>
         <button
           type='button'
-          class='rounded bg-white px-3 py-1 text-sm ring-1 ring-gray-300'
+          class='btn btn-secondary'
           {{on 'click' @onCancel}}
         >{{t.people_cancel}}</button>
       </div>

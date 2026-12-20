@@ -368,19 +368,17 @@ export default class App extends Component {
     return `${this.progress?.percents ?? 100}%`;
   }
   <template>
+    <header class='border-b-4 border-brand-600 bg-brand-800'>
+      <div class='mx-auto max-w-3xl px-4 py-4'>
+        <h1 class='text-lg font-semibold text-white sm:text-xl'>{{t.title}}</h1>
+        <p class='mt-0.5 text-sm text-brand-100'>{{t.subtitle}}</p>
+      </div>
+    </header>
     <div class='mx-auto max-w-7xl px-4 sm:px-6 lg:px-8' {{this.cleanup}}>
       <div class='mx-auto max-w-3xl'>
-        <div class='pb-5'>
-          <div class='py-3'>
-            <h1
-              class='text-center font-bold text-xl py-3 text-gray-100 drop-shadow'
-            >{{t.title}}
-            </h1></div>
+        <div class='pb-5 pt-5'>
           {{#if this.storageWarning}}
-            <div
-              role='alert'
-              class='mb-4 rounded bg-yellow-50 px-3 py-2 text-sm text-yellow-900 shadow'
-            >{{this.storageWarning}}</div>
+            <div role='alert' class='notice notice-warn mb-4'>{{this.storageWarning}}</div>
           {{/if}}
           <Panel @title={{t.document}}>
             <DocumentForm
@@ -415,10 +413,7 @@ export default class App extends Component {
                 @title={{file.relativePath}}
                 @onRemove={{fn this.onRemoveFile file}}
               >
-                <p
-                  role='alert'
-                  class='mx-4 mb-1 rounded bg-red-50 px-3 py-2 text-sm text-red-800'
-                >{{file.hashError}}</p>
+                <p role='alert' class='notice notice-error'>{{file.hashError}}</p>
               </Panel>
             {{else}}
               <Panel
@@ -446,10 +441,7 @@ export default class App extends Component {
 
           <Panel @title={{t.people_title}} class='mt-4' @isInnitiallyExpanded={{false}}>
             {{#if this.peopleWarning}}
-              <p
-                role='alert'
-                class='mx-4 mb-2 rounded bg-yellow-50 px-3 py-2 text-sm text-yellow-900'
-              >{{this.peopleWarning}}</p>
+              <p role='alert' class='notice notice-warn mb-3'>{{this.peopleWarning}}</p>
             {{/if}}
             <PeopleDirectory @people={{this.people}} @onChange={{this.onPeopleChange}} />
           </Panel>
@@ -470,50 +462,26 @@ export default class App extends Component {
 
           </Panel>
 
-          <div class='mt-3 mb-3'>
+          <div class='mt-4'>
             {{#if this.progress}}
-              <div
-                title={{t.hashing_files}}
-                class='w-full bg-gray-200 cursor-progress rounded-full h-2.5 dark:bg-gray-700'
-              >
-                <div
-                  class='bg-yellow-500 h-2.5 rounded-full'
-                  style.width={{this.progressWidth}}
-                ></div>
+              <div title={{t.hashing_files}} class='h-2 w-full cursor-progress overflow-hidden rounded bg-slate-200'>
+                <div class='h-2 bg-brand-600' style.width={{this.progressWidth}}></div>
               </div>
             {{else}}
-              <button
-                class='rounded w-full bg-slate-950 px-2 py-2 uppercase text font-semibold text-white shadow hover:bg-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600'
-                class={{if this.isFormInvalid 'btn-danger' 'btn-success'}}
-                type='button'
-                target='_blank'
-                rel='noreferrer'
-                {{on 'click' this.onPrint}}
-              >
-                {{t.print}}
-              </button>
-
-              {{#if this.fileLink}}
-                <a
-                  href={{this.fileLink}}
-                  class='rounded block text-center w-full uppercase bg-indigo-50 px-2 py-2 text font-semibold text-indigo-600 shadow hover:bg-indigo-100 mt-2'
-                  download={{this.docFileName}}
-                >
-                  {{t.download_assurance_sheet}}
-                </a>
-              {{/if}}
+              <div class='flex flex-col gap-2 sm:flex-row'>
+                {{#if this.fileLink}}
+                  <a href={{this.fileLink}} class='btn btn-primary btn-lg' download={{this.docFileName}}>
+                    {{t.download_assurance_sheet}}
+                  </a>
+                {{/if}}
+                <button class='btn btn-secondary btn-lg' type='button' {{on 'click' this.onPrint}}>
+                  {{t.print}}
+                </button>
+              </div>
             {{/if}}
-
           </div></div></div></div>
-    <footer>
-      <div class='text-center text-gray-100 text-shadow pb-2'>
-        <p class='text-sm'>
-          <a
-            href='https://t.me/ilifeart'
-            title={{t.footer_title}}
-          >{{t.footer}}</a>
-        </p>
-      </div>
+    <footer class='border-t border-slate-200 py-4 text-center text-sm text-slate-500'>
+      <a class='hover:text-slate-700' href='https://t.me/ilifeart' title={{t.footer_title}}>{{t.footer}}</a>
     </footer>
   </template>
 }

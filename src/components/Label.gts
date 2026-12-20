@@ -11,7 +11,7 @@ export class Label extends Component<{
 }> {
   <template>
     <label
-      class='block text mb-2 font-medium leading-6 text-gray-900'
+      class='mb-1 block text-sm font-medium text-slate-700'
       for={{@for}}
       ...attributes
     >{{yield}}

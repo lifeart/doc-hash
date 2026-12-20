@@ -75,11 +75,9 @@ export class RoleForm extends Component<{
   <template>
     <div>
       {{#if (not @users.length)}}
-        <div
-          class='mt-4 ml-4 text-orange-500'
-        >{{t.specify_role_and_surname}}</div>
+        <p class='notice notice-warn'>{{t.specify_role_and_surname}}</p>
       {{/if}}
-      <ul role='list' class='divide-y divide-gray-200 m-4'>
+      <ul role='list' class='divide-y divide-slate-200'>
         {{#each @users as |user|}}
           <RoleList
             @user={{user}}
@@ -92,10 +90,10 @@ export class RoleForm extends Component<{
       </ul>
 
       {{#if this.hasPeople}}
-        <form class='flex flex-wrap justify-between py-2' data-test-signer-from-directory {{on 'submit' this.onAddPerson}}>
-          <div class='w-full md:w-2/5 px-4 mb-4 md:mb-0'>
+        <form class='mt-4 grid gap-3 md:grid-cols-[2fr_2fr_1fr]' data-test-signer-from-directory {{on 'submit' this.onAddPerson}}>
+          <div>
             <select
-              class='bg-white border-2 border-gray-200 text-black w-full p-2 rounded-md'
+              class='field'
               aria-label={{t.signers_from_directory}}
               data-test-signer-person
               {{on 'change' this.setPerson}}
@@ -106,76 +104,56 @@ export class RoleForm extends Component<{
               {{/each}}
             </select>
           </div>
-          <div class='w-full md:w-2/5 px-4 mb-4 md:mb-0'>
+          <div>
             <Input
               type='text'
               placeholder={{t.role}}
-              class='border-gray-200'
               list='roles_list'
               @value={{this.personRole}}
               {{on 'input' this.setPersonRole}}
             />
           </div>
-          <div class='w-full md:w-1/5 px-4'>
+          <div>
             <button
-              class='rounded bg-white p-3 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 w-full disabled:opacity-50'
+              class='btn btn-secondary w-full'
               type='submit'
               disabled={{this.isPersonFormInvalid}}
             >{{t.add}}</button>
           </div>
         </form>
-        <div class='px-4 text-sm text-gray-500'>{{t.signers_quick}}</div>
+        <p class='mt-1 text-sm text-slate-500'>{{t.signers_quick}}</p>
       {{/if}}
 
-      <div class='py-2'>
-        <form class='flex flex-wrap justify-between' {{on 'submit' this.onAdd}}>
-          <div class='w-full md:w-2/5 px-4 mb-4 md:mb-0'>
-            <Input
-              type='text'
-              placeholder={{t.role}}
-              class={{if
-                (not this.role.length)
-                'border-orange-200'
-                'border-blue-400'
-              }}
-              list='roles_list'
-              id='roles-list'
-              @value={{this.role}}
-              required={{true}}
-              {{on 'input' this.setRole}}
-            />
-            <datalist id='roles_list'>
-              {{#each roles as |role|}}
-                <option value={{role.value}}>{{role.label}}</option>
-              {{/each}}
-            </datalist>
-          </div>
-          <div class='w-full md:w-2/5 px-4 mb-4 md:mb-0'>
-            <Input
-              type='text'
-              placeholder={{t.surname}}
-              class={{if
-                (not this.lastName.length)
-                'border-orange-200'
-                'border-blue-400'
-              }}
-              @value={{this.lastName}}
-              required={{true}}
-              {{on 'input' this.setLastName}}
-            />
-          </div>
-          <div class='w-full md:w-1/5 px-4'>
-            <div class='d-grid'>
-              <button
-                class='rounded bg-white p-3 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 w-full'
-                class={{if this.isFormInvalid 'btn-secondary' 'btn-primary'}}
-                type='submit'
-              >{{t.add}}</button>
-            </div>
-          </div>
-        </form>
-      </div>
-
+      <form class='mt-4 grid gap-3 md:grid-cols-[2fr_2fr_1fr]' {{on 'submit' this.onAdd}}>
+        <div>
+          <Input
+            type='text'
+            placeholder={{t.role}}
+            list='roles_list'
+            id='roles-list'
+            @value={{this.role}}
+            required={{true}}
+            {{on 'input' this.setRole}}
+          />
+          <datalist id='roles_list'>
+            {{#each roles as |role|}}
+              <option value={{role.value}}>{{role.label}}</option>
+            {{/each}}
+          </datalist>
+        </div>
+        <div>
+          <Input
+            type='text'
+            placeholder={{t.surname}}
+            @value={{this.lastName}}
+            required={{true}}
+            {{on 'input' this.setLastName}}
+          />
+        </div>
+        <div>
+          <button class='btn btn-secondary w-full' type='submit'>{{t.add}}</button>
+        </div>
+      </form>
     </div>
   </template>
 }

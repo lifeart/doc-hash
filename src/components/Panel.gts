@@ -19,33 +19,24 @@ export class Panel extends Component<{
     this.isExpanded = !this.isExpanded;
   };
   <template>
-    <div class='bg-white shadow rounded-lg' ...attributes>
-      <div class='px-3 py-3 sm:p-3'>
-        <h2
-          class='pl-4 text-lg font-semibold leading-6 text-gray-900 flex justify-between items-center'
-        >
-          <span class='cursor-pointer truncate' {{on 'click' this.onToggle}}>
-            {{@title}}
-          </span>
-          {{#if this.canRemove}}
-            <button
-              class='ml-2 text-red-600'
-              type='button'
-              {{on 'click' @onRemove}}
-            >
-              ×
-            </button>
-          {{/if}}
-        </h2>
-
-        {{#if (has-block 'default')}}
-          {{#if this.isExpanded}}
-            <div class='mt-2'>
-              {{yield}}
-            </div>
-          {{/if}}
+    <section class='rounded-md border border-slate-200 bg-white shadow-sm' ...attributes>
+      <h2 class='flex items-center justify-between px-5 py-3 text-base font-semibold text-slate-900'>
+        <span class='cursor-pointer truncate' {{on 'click' this.onToggle}}>{{@title}}</span>
+        {{#if this.canRemove}}
+          <button
+            class='ml-2 rounded px-2 text-lg leading-none text-slate-500 hover:bg-red-50 hover:text-red-700'
+            type='button'
+            {{on 'click' @onRemove}}
+          >×</button>
         {{/if}}
-      </div>
-    </div>
+      </h2>
+      {{#if (has-block 'default')}}
+        {{#if this.isExpanded}}
+          <div class='px-5 pb-5'>
+            {{yield}}
+          </div>
+        {{/if}}
+      {{/if}}
+    </section>
   </template>
 }
